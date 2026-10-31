@@ -37,9 +37,12 @@ function ff_validate_projects(mixed $value): array {
         $project['mediaStyle'] = $project['mediaStyle'] ?? 'cover';
         $project['image2'] = $project['image2'] ?? '';
         $project['image2Alt'] = $project['image2Alt'] ?? '';
-        if (!is_string($project['mediaStyle']) || !in_array($project['mediaStyle'], ['cover', 'phones'], true)) ff_fail('invalid project media layout', 422);
-        foreach (['image2', 'image2Alt'] as $key) if (!is_string($project[$key]) || strlen($project[$key]) > 4000) ff_fail("invalid project field: $key", 422);
+        $project['image3'] = $project['image3'] ?? '';
+        $project['image3Alt'] = $project['image3Alt'] ?? '';
+        if (!is_string($project['mediaStyle']) || !in_array($project['mediaStyle'], ['cover', 'browsers', 'phones'], true)) ff_fail('invalid project media layout', 422);
+        foreach (['image2', 'image2Alt', 'image3', 'image3Alt'] as $key) if (!is_string($project[$key]) || strlen($project[$key]) > 4000) ff_fail("invalid project field: $key", 422);
         if (trim($project['image2']) !== '' && trim($project['image2Alt']) === '') ff_fail('second image description is required', 422);
+        if (trim($project['image3']) !== '' && trim($project['image3Alt']) === '') ff_fail('third image description is required', 422);
         if (!is_bool($project['featured']) || !is_bool($project['published'])) ff_fail('invalid project flags', 422);
         if ($project['featured']) $featuredCount++;
         $normalized[] = $project;

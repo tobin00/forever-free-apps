@@ -3,32 +3,43 @@ function projectCard(project) {
   article.className = `project-card accent-${project.accent}${project.featured ? " project-featured" : ""}`;
 
   const imageLink = document.createElement("a");
-  const mediaStyle = project.mediaStyle === "phones" ? "phones" : "cover";
+  const mediaStyle = ["phones", "browsers"].includes(project.mediaStyle) ? project.mediaStyle : "cover";
   imageLink.className = `project-visual media-${mediaStyle}`;
   imageLink.href = project.url;
   imageLink.setAttribute("aria-label", `Open ${project.name}`);
   const images = [{ src: project.image, alt: project.imageAlt }];
-  if (mediaStyle === "phones" && project.image2) images.push({ src: project.image2, alt: project.image2Alt || "" });
-  if (mediaStyle === "phones") {
-    const gallery = document.createElement("span");
-    gallery.className = `phone-gallery${images.length === 1 ? " single" : ""}`;
-    images.forEach(({ src, alt }) => {
-      const image = document.createElement("img");
-      image.className = "phone-shot";
-      image.src = src;
-      image.alt = alt;
-      image.loading = project.featured ? "eager" : "lazy";
-      image.decoding = "async";
-      gallery.appendChild(image);
-    });
-    imageLink.appendChild(gallery);
-  } else {
+  if (mediaStyle !== "cover") {
+    if (project.image2) images.push({ src: project.image2, alt: project.image2Alt || "" });
+    if (project.image3) images.push({ src: project.image3, alt: project.image3Alt || "" });
+  }
+  if (mediaStyle === "cover") {
     const image = document.createElement("img");
     image.src = project.image;
     image.alt = project.imageAlt;
     image.loading = project.featured ? "eager" : "lazy";
     image.decoding = "async";
     imageLink.appendChild(image);
+  } else {
+    const gallery = document.createElement("span");
+    const shotClass = mediaStyle === "phones" ? "phone-shot" : "browser-shot";
+    gallery.className = `${mediaStyle === "phones" ? "phone" : "browser"}-gallery count-${images.length}`;
+    images.forEach(({ src, alt }) => {
+      const image = document.createElement("img");
+      image.src = src;
+      image.alt = alt;
+      image.loading = project.featured ? "eager" : "lazy";
+      image.decoding = "async";
+      if (mediaStyle === "phones") {
+        image.className = shotClass;
+        gallery.appendChild(image);
+      } else {
+        const frame = document.createElement("span");
+        frame.className = shotClass;
+        frame.appendChild(image);
+        gallery.appendChild(frame);
+      }
+    });
+    imageLink.appendChild(gallery);
   }
 
   const body = document.createElement("div");

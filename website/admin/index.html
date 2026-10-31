@@ -71,11 +71,13 @@
         <label class="wide">Project URL<input name="url" type="url" required></label>
         <label>Project ID<input name="id" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></label>
         <label>Accent<select name="accent"><option value="coral">Coral</option><option value="gold">Gold</option><option value="blue">Blue</option></select></label>
-        <label>Media layout<select name="mediaStyle"><option value="cover">Website or landscape image</option><option value="phones">One or two phone screenshots</option></select></label>
+        <label>Media layout<select name="mediaStyle"><option value="cover">Website or landscape image</option><option value="browsers">One to three website screenshots</option><option value="phones">One to three phone screenshots</option></select></label>
         <label class="wide">Primary image path<input name="image" required placeholder="projects/example/cover.webp"></label>
         <label class="wide">Primary image description<input name="imageAlt" required></label>
-        <label class="wide">Second phone image path <span class="field-note">Optional</span><input name="image2" placeholder="projects/example/phone-2.webp"></label>
-        <label class="wide">Second phone image description <span class="field-note">Required when a second image is used</span><input name="image2Alt"></label>
+        <label class="wide">Second screenshot path <span class="field-note">Optional</span><input name="image2" placeholder="projects/example/phone-2.webp"></label>
+        <label class="wide">Second screenshot description <span class="field-note">Required when a second image is used</span><input name="image2Alt"></label>
+        <label class="wide">Third screenshot path <span class="field-note">Optional</span><input name="image3" placeholder="projects/example/phone-3.webp"></label>
+        <label class="wide">Third screenshot description <span class="field-note">Required when a third image is used</span><input name="image3Alt"></label>
       </div>
       <div class="toggles">
         <label><input name="published" type="checkbox"> Published</label>
