@@ -428,3 +428,16 @@ default.
   and the repo is public, so the key is still treated as leaked. Next: the
   owner makes the new NATO upload key and the Country Flags key, then Claude
   requests the Play upload key reset.
+- **New upload keys — Done (2026-12-04, owner).** In
+  `%USERPROFILE%\Dropbox\private\androidkeys\`: `nato-upload.jks` (alias
+  `nato-upload`; certificate SHA-1
+  `C7:F0:4A:BB:A9:BB:00:0B:7E:13:46:A3:95:72:CA:FD:8A:C4:7F:BA`, exported as
+  `nato-upload-certificate.pem`) and `countryflags-upload.jks` (alias
+  `countryflags-upload`). Passwords are in the owner's password manager.
+- **Stage 1 step 1, Country Flags — Done (2026-12-04).** Apple App ID
+  "Country Flags", `com.foreverfree.countryFlags` (explicit), no capabilities.
+- **Stage 1 step 2, Country Flags — Done (2026-12-04).** App Store Connect app
+  **"Forever Free Country Flags"**, Apple ID `6842828317`, SKU
+  `countryflags-ios`, English (U.S.). "Country Flags" was already taken on the
+  App Store, so this is a placeholder until Part B. As with Passport, Apple
+  could not save Full Access, but every user has access anyway.
