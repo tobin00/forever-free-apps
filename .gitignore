@@ -37,7 +37,11 @@ coverage/
 **/android/captures/
 **/android/gradlew
 **/android/gradlew.bat
-**/android/gradle/
+# Only the wrapper's properties are kept: they pin the Gradle version CI uses.
+**/android/gradle/*
+!**/android/gradle/wrapper/
+**/android/gradle/wrapper/*
+!**/android/gradle/wrapper/gradle-wrapper.properties
 # Note: key.properties is already covered above
 
 # =============================================================================

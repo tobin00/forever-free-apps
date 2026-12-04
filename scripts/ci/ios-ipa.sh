@@ -17,6 +17,9 @@ echo "$IOS_BUNDLE_ID $APP_VERSION build $BUILD_NUMBER"
 cd "$APP_DIR"
 flutter pub get
 # Writes the profiles into the Xcode project and an export options plist.
+# use-profiles does not create the plist's folder, and a fresh checkout has
+# no build/ yet.
+mkdir -p build
 xcode-project use-profiles --project ios/Runner.xcodeproj \
   --export-options-plist "$PWD/build/export_options.plist"
 flutter build ipa --release \
