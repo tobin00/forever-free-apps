@@ -119,11 +119,14 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   // -------------------------------------------------------------------------
 
   Future<void> _init() async {
+    if (!ref.mounted) return;
     try {
       final available = await _speech.initialize(
         onError: _onError,
         onStatus: _onStatus,
       );
+      // The quiz may have been closed while the recogniser started.
+      if (!ref.mounted) return;
       if (!available) {
         state = state.copyWith(status: VoiceQuizStatus.permissionDenied);
       } else {
@@ -131,6 +134,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
       }
     } catch (_) {
       // Platform channel not available (e.g. in unit tests).
+      if (!ref.mounted) return;
       state = state.copyWith(status: VoiceQuizStatus.permissionDenied);
     }
   }
@@ -159,6 +163,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
 
   Future<void> cancelListening() async {
     await _speech.cancel();
+    if (!ref.mounted) return;
     if (state.status == VoiceQuizStatus.listening) {
       state = state.copyWith(status: VoiceQuizStatus.idle, clearHeardWord: true);
     }
@@ -188,6 +193,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   // -------------------------------------------------------------------------
 
   void _onResult(SpeechRecognitionResult result) {
+    if (!ref.mounted) return; // a late callback after the quiz closed
     if (!result.finalResult) return;
 
     final heard = result.recognizedWords.toLowerCase().trim();
@@ -208,6 +214,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   }
 
   void _onStatus(String status) {
+    if (!ref.mounted) return; // a late callback after the quiz closed
     // When the engine finishes without calling onResult (e.g. silence timeout),
     // treat it as no speech detected.
     if (status == 'done' && state.status == VoiceQuizStatus.listening) {
@@ -216,6 +223,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   }
 
   void _onError(dynamic error) {
+    if (!ref.mounted) return; // a late callback after the quiz closed
     if (state.status == VoiceQuizStatus.listening) {
       state = state.copyWith(status: VoiceQuizStatus.noSpeech, clearHeardWord: true);
     }

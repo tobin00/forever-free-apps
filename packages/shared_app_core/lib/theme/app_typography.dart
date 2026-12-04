@@ -7,6 +7,9 @@ class AppTypography {
   AppTypography._();
 
   static TextTheme buildTextTheme(Color onBackground, Color onBackgroundSecondary) {
+    // The fonts are bundled (assets/google_fonts/); never download them. The
+    // apps promise to work without internet access.
+    GoogleFonts.config.allowRuntimeFetching = false;
     return TextTheme(
       // Display — Nunito Bold (quiz letter, hero elements)
       displayLarge: GoogleFonts.nunito(
