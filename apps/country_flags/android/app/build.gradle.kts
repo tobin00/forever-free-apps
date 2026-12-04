@@ -37,10 +37,22 @@ android {
 
     signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String?
-            keyPassword = keystoreProperties["keyPassword"] as String?
-            storeFile = keystoreProperties["storeFile"]?.let { file(it as String) }
-            storePassword = keystoreProperties["storePassword"] as String?
+            // CI (GitHub Actions, Codemagic) passes the upload key through
+            // CM_KEYSTORE_* variables; local builds use android/key.properties.
+            val ciKeystore = System.getenv("CM_KEYSTORE_PATH")
+            if (!ciKeystore.isNullOrEmpty()) {
+                storeFile = file(ciKeystore)
+                storePassword = System.getenv("CM_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CM_KEY_ALIAS")
+                // keytool's PKCS12 keystores use one password for both.
+                keyPassword = System.getenv("CM_KEY_PASSWORD")?.takeIf { it.isNotEmpty() }
+                    ?: System.getenv("CM_KEYSTORE_PASSWORD")
+            } else {
+                keyAlias = keystoreProperties["keyAlias"] as String?
+                keyPassword = keystoreProperties["keyPassword"] as String?
+                storeFile = keystoreProperties["storeFile"]?.let { file(it as String) }
+                storePassword = keystoreProperties["storePassword"] as String?
+            }
         }
     }
 

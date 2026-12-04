@@ -1,0 +1,224 @@
+name: Store release
+
+# The primary store builder for both apps (docs/store-runbook.md). Codemagic
+# is the by-hand fallback; both run the same scripts/ci/ steps.
+#
+#   git tag nato-v1.2.0;  git push origin nato-v1.2.0    # NATO Alphabet
+#   git tag flags-v1.0.0; git push origin flags-v1.0.0   # Country Flags
+#
+# The tag's version must match the app's pubspec.yaml. Android goes to Play
+# internal testing as a draft, iOS to TestFlight. Either platform can also be
+# built alone from the Actions tab (Store release -> Run workflow).
+#
+# Cost: this repo is public, so standard GitHub-hosted runners are free. The
+# account's Actions budget is $0 with usage blocked all the same. Never move
+# the Mac job to a -large/-xlarge runner: those are always billed. If the repo
+# goes private, the free monthly minutes apply (Mac minutes count ~10x).
+#
+# The logs of a public repo are public: never echo a secret, and keep the
+# masking in scripts/ci/ios-signing.sh.
+#
+# Secrets (Settings -> Secrets and variables -> Actions), set by
+# scripts/set-store-secrets.ps1:
+#   NATO_KEYSTORE_BASE64, NATO_KEYSTORE_PASSWORD, NATO_KEY_ALIAS
+#   FLAGS_KEYSTORE_BASE64, FLAGS_KEYSTORE_PASSWORD, FLAGS_KEY_ALIAS
+#   PLAY_SERVICE_ACCOUNT_JSON
+#   APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_ISSUER_ID,
+#   APP_STORE_CONNECT_PRIVATE_KEY
+#   IOS_DIST_P12_BASE64, IOS_DIST_P12_PASSWORD
+
+on:
+  push:
+    tags: ['nato-v*', 'flags-v*']
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Which app
+        type: choice
+        options: [nato, flags]
+      platform:
+        description: Which platform
+        type: choice
+        options: [both, android, ios]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-release-${{ github.ref }}-${{ inputs.app }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+
+jobs:
+  setup:
+    name: Choose the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.pick.outputs.app }}
+      android: ${{ steps.pick.outputs.android }}
+      ios: ${{ steps.pick.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_APP: ${{ inputs.app }}
+          INPUT_PLATFORM: ${{ inputs.platform }}
+        run: |
+          if [ "$EVENT" = "push" ]; then
+            app="${REF_NAME%%-v*}"
+            tag_version="${REF_NAME#*-v}"
+            platform=both
+          else
+            app="$INPUT_APP"
+            tag_version=
+            platform="$INPUT_PLATFORM"
+          fi
+          source scripts/ci/app.sh "$app"
+          if [ -n "$tag_version" ] && [ "$tag_version" != "$APP_VERSION" ]; then
+            echo "Tag $REF_NAME does not match $APP_DIR/pubspec.yaml version $APP_VERSION." >&2
+            exit 1
+          fi
+          echo "Building $app $APP_VERSION ($platform)"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "android=$([ "$platform" != ios ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "ios=$([ "$platform" != android ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Analyze and test
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Third-party action, pinned to the v2.23.0 commit.
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Analyze and test
+        env:
+          APP: ${{ needs.setup.outputs.app }}
+        run: |
+          source scripts/ci/app.sh "$APP"
+          (cd packages/shared_app_core && flutter pub get && flutter analyze)
+          cd "$APP_DIR"
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  android:
+    name: Android → Play internal testing
+    needs: [setup, test]
+    if: needs.setup.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the build number is the commit count
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install the upload key
+        env:
+          APP: ${{ needs.setup.outputs.app }}
+          NATO_KEYSTORE_BASE64: ${{ secrets.NATO_KEYSTORE_BASE64 }}
+          FLAGS_KEYSTORE_BASE64: ${{ secrets.FLAGS_KEYSTORE_BASE64 }}
+        run: |
+          if [ "$APP" = nato ]; then key="$NATO_KEYSTORE_BASE64"; else key="$FLAGS_KEYSTORE_BASE64"; fi
+          if [ -z "$key" ]; then echo "No keystore secret for $APP." >&2; exit 1; fi
+          printf '%s' "$key" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "CM_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build the app bundle
+        env:
+          APP: ${{ needs.setup.outputs.app }}
+          CM_KEYSTORE_PASSWORD: ${{ needs.setup.outputs.app == 'nato' && secrets.NATO_KEYSTORE_PASSWORD || secrets.FLAGS_KEYSTORE_PASSWORD }}
+          CM_KEY_ALIAS: ${{ needs.setup.outputs.app == 'nato' && secrets.NATO_KEY_ALIAS || secrets.FLAGS_KEY_ALIAS }}
+        run: |
+          scripts/ci/android-bundle.sh "$APP"
+          source scripts/ci/app.sh "$APP"
+          echo "AAB=$APP_DIR/build/app/outputs/bundle/release/app-release.aab" >> "$GITHUB_ENV"
+          echo "PACKAGE=$ANDROID_PACKAGE" >> "$GITHUB_ENV"
+
+      # Kept before publishing: Play refuses API uploads to an app until its
+      # first bundle has been uploaded by hand, and this is where that file
+      # comes from.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-bundle-${{ needs.setup.outputs.app }}
+          path: ${{ env.AAB }}
+          retention-days: 7
+
+      - name: Publish to Play internal testing (draft)
+        # Third-party action, pinned to the v1.1.5 commit so a moved tag
+        # cannot swap in different code next to the Play credentials.
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE }}
+          releaseFiles: ${{ env.AAB }}
+          tracks: internal
+          status: draft
+
+  ios:
+    name: iOS → TestFlight
+    needs: [setup, test]
+    if: needs.setup.outputs.ios == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      APP: ${{ needs.setup.outputs.app }}
+      APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install codemagic-cli-tools
+        run: pip3 install --break-system-packages codemagic-cli-tools==0.73.2
+
+      - name: Install signing
+        env:
+          IOS_DIST_P12_BASE64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+          IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+        run: scripts/ci/ios-signing.sh "$APP"
+
+      - name: Build the IPA
+        run: |
+          scripts/ci/ios-ipa.sh "$APP"
+          source scripts/ci/app.sh "$APP"
+          echo "IPA_DIR=$APP_DIR/build/ios/ipa" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios-ipa-${{ needs.setup.outputs.app }}
+          path: ${{ env.IPA_DIR }}/*.ipa
+          retention-days: 7
+
+      - name: Upload to App Store Connect (TestFlight)
+        run: app-store-connect publish --path "$IPA_DIR"/*.ipa

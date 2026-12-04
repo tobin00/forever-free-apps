@@ -1,239 +1,110 @@
+# Store builds on Codemagic: the fallback builder, started by hand when GitHub
+# Actions can't run (docs/store-runbook.md). There is deliberately no trigger:
+# tags build on GitHub, and building here too would spend macOS minutes twice.
+# Start a workflow from the Codemagic dashboard instead.
+#
+# The build steps are the shared scripts in scripts/ci/, the same ones GitHub
+# Actions and a local Mac run; only signing is Codemagic-specific:
+#   iOS      the personal account's App Store Connect integration
+#            ("foreverfree_apple") plus the Apple Distribution certificate in
+#            Settings -> Code signing identities; ios_signing installs both.
+#   Android  the upload keystores in Code signing identities as "nato_upload"
+#            and "countryflags_upload"; android_signing exports CM_KEYSTORE_*.
+#            Play publishing reads GCLOUD_SERVICE_ACCOUNT_CREDENTIALS from this
+#            app's environment group "google_play".
+
 workflows:
-  # ============================
-  # NATO Alphabet - Android
-  # ============================
-  nato-alphabet-android:
-    name: NATO Alphabet - Android
+  nato-android:
+    name: NATO Alphabet → Play internal testing
     max_build_duration: 30
     instance_type: mac_mini_m2
-
     environment:
       flutter: stable
       java: 17
+      android_signing:
+        - nato_upload
       groups:
-        - android_credentials    # Keystore + Play Store creds + CM_API_KEY
-
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: 'main'
-          include: true
-
+        - google_play
     scripts:
-      # ------------------------------------------------------------------
-      # PATH FILTER: cancel this build if nothing relevant changed.
-      # Codemagic doesn't support path_patterns in triggering, so we do it
-      # here. Requires CM_API_KEY in the android_credentials env group
-      # (Codemagic UI → User Settings → Integrations → Codemagic API).
-      # ------------------------------------------------------------------
-      - name: Check if nato_alphabet changed
-        script: |
-          CHANGED=$(git diff --name-only "$CM_PREVIOUS_COMMIT" "$CM_COMMIT" 2>/dev/null \
-                    || git diff --name-only HEAD~1 HEAD 2>/dev/null \
-                    || echo "")
-
-          if [ -z "$CHANGED" ]; then
-            echo "Could not determine changed files (first push?) — proceeding."
-            exit 0
-          fi
-
-          echo "Files changed in this push:"
-          echo "$CHANGED"
-
-          if echo "$CHANGED" | grep -qE "^(apps/nato_alphabet|packages/shared_app_core)/"; then
-            echo "Relevant changes detected — proceeding with build."
-          else
-            echo "No changes to apps/nato_alphabet or packages/shared_app_core — cancelling build."
-            curl -s -X POST \
-              -H "x-auth-token: $CM_API_KEY" \
-              "https://api.codemagic.io/builds/$CM_BUILD_ID/cancel"
-            sleep 30
-            exit 0
-          fi
-
-      - name: Set working directory
-        script: |
-          echo "APP_DIR=$CM_BUILD_DIR/apps/nato_alphabet" >> $CM_ENV
-
-      - name: Get shared package dependencies
-        script: |
-          cd $CM_BUILD_DIR/packages/shared_app_core
-          flutter pub get
-
-      - name: Get app dependencies
-        script: |
-          cd $APP_DIR
-          flutter pub get
-
-      - name: Analyze
-        script: |
-          cd $APP_DIR
-          flutter analyze --no-fatal-infos
-
-      - name: Run unit and widget tests
-        script: |
-          cd $APP_DIR
-          flutter test --coverage
-
-      - name: Set up Android signing
-        script: |
-          cd $APP_DIR
-          echo $CM_KEYSTORE | base64 --decode > $CM_BUILD_DIR/keystore.jks
-          cat > android/key.properties <<EOF
-          storeFile=$CM_BUILD_DIR/keystore.jks
-          storePassword=$CM_KEYSTORE_PASSWORD
-          keyAlias=$CM_KEY_ALIAS
-          keyPassword=$CM_KEY_PASSWORD
-          EOF
-
-      - name: Build Android App Bundle
-        script: |
-          cd $APP_DIR
-          flutter build appbundle --release \
-            --build-number=$PROJECT_BUILD_NUMBER
-
+      - name: Build the app bundle
+        script: scripts/ci/android-bundle.sh nato
     artifacts:
-      - apps/nato_alphabet/build/**/outputs/**/*.aab
-      - apps/nato_alphabet/build/**/outputs/**/mapping.txt
-
+      - apps/*/build/app/outputs/bundle/release/*.aab
     publishing:
       google_play:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: internal
         submit_as_draft: true
 
-  # ============================
-  # Country Flags - Android
-  # ============================
-  # NO triggering block — manual builds only until the app is ready.
-  # To trigger: Codemagic dashboard → country-flags-android → Start build.
-  # When the app is ready to ship, add the triggering block + path filter
-  # (copy the pattern from nato-alphabet-android above).
-  country-flags-android:
-    name: Country Flags - Android
+  nato-ios:
+    name: NATO Alphabet → TestFlight
     max_build_duration: 30
     instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: foreverfree_apple
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.foreverfree.natoalphabet
+    scripts:
+      - name: Build the IPA
+        script: scripts/ci/ios-ipa.sh nato
+    artifacts:
+      - apps/*/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
 
+  flags-android:
+    name: Country Flags → Play internal testing
+    max_build_duration: 30
+    instance_type: mac_mini_m2
     environment:
       flutter: stable
       java: 17
+      android_signing:
+        - countryflags_upload
       groups:
-        - android_credentials
-
+        - google_play
     scripts:
-      - name: Set working directory
-        script: |
-          echo "APP_DIR=$CM_BUILD_DIR/apps/country_flags" >> $CM_ENV
-
-      - name: Get shared package dependencies
-        script: |
-          cd $CM_BUILD_DIR/packages/shared_app_core
-          flutter pub get
-
-      - name: Get app dependencies
-        script: |
-          cd $APP_DIR
-          flutter pub get
-
-      - name: Analyze
-        script: |
-          cd $APP_DIR
-          flutter analyze --no-fatal-infos
-
-      - name: Run unit and widget tests
-        script: |
-          cd $APP_DIR
-          flutter test --coverage
-
-      - name: Set up Android signing
-        script: |
-          cd $APP_DIR
-          echo $CM_KEYSTORE_COUNTRY_FLAGS | base64 --decode > $CM_BUILD_DIR/keystore_country_flags.jks
-          cat > android/key.properties <<EOF
-          storeFile=$CM_BUILD_DIR/keystore_country_flags.jks
-          storePassword=$CM_KEYSTORE_PASSWORD_COUNTRY_FLAGS
-          keyAlias=$CM_KEY_ALIAS_COUNTRY_FLAGS
-          keyPassword=$CM_KEY_PASSWORD_COUNTRY_FLAGS
-          EOF
-
-      - name: Build Android App Bundle
-        script: |
-          cd $APP_DIR
-          flutter build appbundle --release \
-            --build-number=$PROJECT_BUILD_NUMBER
-
+      - name: Build the app bundle
+        script: scripts/ci/android-bundle.sh flags
     artifacts:
-      - apps/country_flags/build/**/outputs/**/*.aab
-      - apps/country_flags/build/**/outputs/**/mapping.txt
-
+      - apps/*/build/app/outputs/bundle/release/*.aab
     publishing:
       google_play:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: internal
         submit_as_draft: true
 
-  # ============================
-  # Country Flags - iOS (DEFERRED)
-  # ============================
-  # Uncomment and configure when ready for iOS
-  #
-  # country-flags-ios:
-  #   name: Country Flags - iOS
-  #   max_build_duration: 60
-  #   instance_type: mac_mini_m2
-  #   integrations:
-  #     app_store_connect: foreverfree_apple
-  #   environment:
-  #     flutter: stable
-  #     xcode: latest
-  #     cocoapods: default
-  #     groups:
-  #       - ios_credentials
-  #     ios_signing:
-  #       distribution_type: app_store
-  #       bundle_identifier: com.foreverfree.country_flags
-  #   scripts:
-  #     - name: Get shared package dependencies
-  #       script: |
-  #         cd $CM_BUILD_DIR/packages/shared_app_core
-  #         flutter pub get
-  #     - name: Get app dependencies
-  #       script: |
-  #         cd $CM_BUILD_DIR/apps/country_flags
-  #         flutter pub get
-  #     - name: Install CocoaPods dependencies
-  #       script: |
-  #         cd $CM_BUILD_DIR/apps/country_flags/ios
-  #         pod install
-  #     - name: Analyze
-  #       script: |
-  #         cd $CM_BUILD_DIR/apps/country_flags
-  #         flutter analyze --no-fatal-infos
-  #     - name: Run unit and widget tests
-  #       script: |
-  #         cd $CM_BUILD_DIR/apps/country_flags
-  #         flutter test --coverage
-  #     - name: Build iOS IPA
-  #       script: |
-  #         cd $CM_BUILD_DIR/apps/country_flags
-  #         flutter build ipa --release \
-  #           --build-number=$PROJECT_BUILD_NUMBER \
-  #           --export-options-plist=/Users/builder/export_options.plist
-  #   artifacts:
-  #     - apps/country_flags/build/ios/ipa/*.ipa
-  #   publishing:
-  #     app_store_connect:
-  #       auth: integration
-  #       submit_to_testflight: true
-  #       expire_build_submitted_for_review: true
+  flags-ios:
+    name: Country Flags → TestFlight
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: foreverfree_apple
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.foreverfree.countryFlags
+    scripts:
+      - name: Build the IPA
+        script: scripts/ci/ios-ipa.sh flags
+    artifacts:
+      - apps/*/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
 
-  # ============================
-  # NATO Alphabet - iOS Screenshots
-  # ============================
-  # Manual only — run this workflow when you need fresh App Store screenshots.
-  # Downloads 6 PNG files as build artifacts. Takes ~20 min, no App Store creds.
-  # Target device: iPhone 17 Pro Max (6.9" Display slot in App Store Connect).
+  # Manual only: run this workflow when you need fresh App Store screenshots.
   nato-alphabet-screenshots:
     name: NATO Alphabet - iOS Screenshots
     max_build_duration: 30
@@ -324,168 +195,3 @@ workflows:
 
     artifacts:
       - apps/nato_alphabet/screenshots/*.png
-
-  # ============================
-  # NATO Alphabet - iOS
-  # ============================
-  nato-alphabet-ios:
-    name: NATO Alphabet - iOS
-    max_build_duration: 60
-    instance_type: mac_mini_m2
-
-    environment:
-      flutter: stable
-      xcode: latest
-      cocoapods: default
-      groups:
-        - ios_credentials    # APP_STORE_CONNECT_KEY_IDENTIFIER, ISSUER_ID, PRIVATE_KEY
-
-    # NO triggering block — iOS builds are MANUAL ONLY until first build succeeds.
-    # To run: Codemagic dashboard → nato-alphabet-ios → Start build.
-
-    scripts:
-      - name: Get shared package dependencies
-        script: |
-          cd $CM_BUILD_DIR/packages/shared_app_core
-          flutter pub get
-
-      - name: Get app dependencies
-        script: |
-          cd $CM_BUILD_DIR/apps/nato_alphabet
-          flutter pub get
-
-      - name: Install CocoaPods dependencies
-        script: |
-          cd $CM_BUILD_DIR/apps/nato_alphabet/ios
-          pod install
-
-      - name: Analyze
-        script: |
-          cd $CM_BUILD_DIR/apps/nato_alphabet
-          flutter analyze --no-fatal-infos
-
-      - name: Run unit and widget tests
-        script: |
-          cd $CM_BUILD_DIR/apps/nato_alphabet
-          flutter test --coverage
-
-      - name: Set up iOS signing
-        script: |
-          # ── 0. ENV VAR AUDIT ──────────────────────────────────────────────
-          echo "=== ENV VAR AUDIT (names/lengths, no secret values) ==="
-          echo "APP_STORE_CONNECT_KEY_IDENTIFIER  : ${APP_STORE_CONNECT_KEY_IDENTIFIER:+(SET, value=${APP_STORE_CONNECT_KEY_IDENTIFIER})}"
-          echo "APP_STORE_CONNECT_ISSUER_ID       : ${APP_STORE_CONNECT_ISSUER_ID:+(SET, value=${APP_STORE_CONNECT_ISSUER_ID})}"
-          echo "APP_STORE_CONNECT_PRIVATE_KEY len  : ${#APP_STORE_CONNECT_PRIVATE_KEY} chars"
-          echo "CERTIFICATE_PRIVATE_KEY len        : ${#CERTIFICATE_PRIVATE_KEY} chars"
-          if [ ${#APP_STORE_CONNECT_PRIVATE_KEY} -lt 10 ]; then
-            echo "ERROR: APP_STORE_CONNECT_PRIVATE_KEY is empty or near-empty!"
-          fi
-          if [ ${#APP_STORE_CONNECT_ISSUER_ID} -lt 5 ]; then
-            echo "ERROR: APP_STORE_CONNECT_ISSUER_ID is empty — check variable name in ios_credentials group!"
-          fi
-          if [ ${#CERTIFICATE_PRIVATE_KEY} -lt 10 ]; then
-            echo "WARNING: CERTIFICATE_PRIVATE_KEY is empty — may cause certificate fetch failure!"
-          fi
-
-          # ── 1. KEYCHAIN INITIALIZE ────────────────────────────────────────
-          echo ""
-          echo "=== STEP 1: keychain initialize ==="
-          keychain initialize
-          echo "keychain initialize exit code: $?"
-
-          # ── 2. FETCH SIGNING FILES ────────────────────────────────────────
-          echo ""
-          echo "=== STEP 2: app-store-connect fetch-signing-files ==="
-          app-store-connect fetch-signing-files \
-            com.foreverfree.natoalphabet \
-            --type IOS_APP_STORE \
-            --create \
-            --verbose || { echo "fetch-signing-files FAILED with exit code $?"; exit 1; }
-          echo "fetch-signing-files exit code: $?"
-
-          # ── 3. SHOW FILES CREATED BY FETCH ────────────────────────────────
-          echo ""
-          echo "=== FILES AFTER FETCH (checking ALL known locations) ==="
-          echo "-- ~/Library/Developer/Xcode/UserData/Certificates:"
-          ls -la "$HOME/Library/Developer/Xcode/UserData/Certificates/" 2>/dev/null \
-            || echo "  (directory not found)"
-          echo "-- ~/Library/MobileDevice/Certificates:"
-          ls -la "$HOME/Library/MobileDevice/Certificates/" 2>/dev/null \
-            || echo "  (directory not found)"
-          echo "-- ~/Library/Developer/Xcode/UserData/Provisioning Profiles:"
-          ls -la "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/" 2>/dev/null \
-            || echo "  (directory not found)"
-          echo "-- ~/Library/MobileDevice/Provisioning Profiles:"
-          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles/" 2>/dev/null \
-            || echo "  (directory not found)"
-
-          # ── 4. ADD CERTIFICATES TO KEYCHAIN ───────────────────────────────
-          echo ""
-          echo "=== STEP 3: keychain add-certificates ==="
-          keychain add-certificates
-          echo "keychain add-certificates exit code: $?"
-
-          # ── 5. SHOW CODE SIGNING IDENTITIES IN KEYCHAIN ───────────────────
-          echo ""
-          echo "=== IDENTITIES IN KEYCHAIN AFTER add-certificates ==="
-          security find-identity -v -p codesigning \
-            || echo "  security find-identity failed or found no identities"
-
-          # ── 6. USE PROFILES ────────────────────────────────────────────────
-          echo ""
-          echo "=== STEP 4: xcode-project use-profiles ==="
-          xcode-project use-profiles \
-            --project $CM_BUILD_DIR/apps/nato_alphabet/ios/Runner.xcodeproj \
-            --verbose || { echo "use-profiles FAILED with exit code $?"; exit 1; }
-          echo "xcode-project use-profiles exit code: $?"
-
-      - name: Verify signing setup
-        script: |
-          echo "=== PROVISIONING PROFILES: Xcode/UserData path ==="
-          ls "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/" 2>/dev/null \
-            && for f in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision; do
-                 echo "--- $f ---"
-                 security cms -D -i "$f" 2>/dev/null \
-                   | grep -E "<key>Name|<key>UUID|<key>application-identifier" -A1 \
-                   | head -12
-               done \
-            || echo "No profiles in Xcode/UserData path"
-
-          echo ""
-          echo "=== PROVISIONING PROFILES: MobileDevice path ==="
-          ls "$HOME/Library/MobileDevice/Provisioning Profiles/" 2>/dev/null \
-            && for f in "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision; do
-                 echo "--- $f ---"
-                 security cms -D -i "$f" 2>/dev/null \
-                   | grep -E "<key>Name|<key>UUID|<key>application-identifier" -A1 \
-                   | head -12
-               done \
-            || echo "No profiles in MobileDevice path"
-
-          echo ""
-          echo "=== CODE SIGNING SETTINGS IN project.pbxproj ==="
-          grep -E "CODE_SIGN|DEVELOPMENT_TEAM|PROVISIONING_PROFILE" \
-            $CM_BUILD_DIR/apps/nato_alphabet/ios/Runner.xcodeproj/project.pbxproj \
-            | grep -v "^//"
-
-          echo ""
-          echo "=== EXPORT OPTIONS PLIST ==="
-          cat /Users/builder/export_options.plist 2>/dev/null || echo "export_options.plist not found"
-
-      - name: Build iOS IPA
-        script: |
-          cd $CM_BUILD_DIR/apps/nato_alphabet
-          flutter build ipa --release \
-            --build-number=$PROJECT_BUILD_NUMBER \
-            --export-options-plist=/Users/builder/export_options.plist
-
-    artifacts:
-      - apps/nato_alphabet/build/ios/ipa/*.ipa
-
-    publishing:
-      app_store_connect:
-        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
-        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
-        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
-        submit_to_testflight: true
-        expire_build_submitted_for_review: true
