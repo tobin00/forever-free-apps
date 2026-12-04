@@ -1,5 +1,59 @@
 # Store runbook: NATO Alphabet and Country Flags
 
+## What already exists (inventory, 2026-12-04)
+
+Checked in Chrome on 2026-12-04. This changes Part A for NATO: it is already
+in Play closed testing and **already live on the App Store**, so NATO's Part A
+is mostly an update, not a launch. Country Flags exists nowhere yet.
+
+**Play Console** (account "Forever Free Apps", personal, id `8189396787504700336`):
+
+- **NATO Phonetic Alphabet Trainer**, `com.foreverfree.nato_alphabet`, app id
+  `4975327485583669122`. Production inactive.
+  - Closed testing - Alpha: 1.1.1 (version code 31), "Available to testers",
+    178 countries, since 2026-04-04. Testers: email list "Forever Free
+    testers" (10 people). Dashboard: **7 testers currently opted-in** (12 needed).
+  - Internal testing: 1.1.1 (31) live; 1.1.1 (79) as a draft.
+  - Highest version code uploaded: **79** (2026-04-12). New builds must be
+    above it; the repo's commit count is already 92.
+  - App integrity: Play App Signing on; upload key reset is available
+    ("Request reset").
+- **Country Flags:** no Play app.
+- Other email lists in the account: "reda fiverr" (36), "Tiki Passport
+  internal" (1), "Tiki Torch internal" (1).
+
+**App Store Connect:**
+
+- **NATO Phonetic Alphabet Trainer**, Apple ID `6761741775`: iOS 1.0 **Ready
+  for Distribution** (live), build 78, version 1.1.1, manual release. Notices
+  to answer: the new age-rating questions (location sharing, dating) by
+  2027-01-15.
+- **Country Flags:** no record.
+
+**Apple Developer → Identifiers** (team `67DAFT673K`): `com.foreverfree.natoalphabet`
+("NATO Phonetic Alphabet Trainer") exists. **No App ID for Country Flags**
+(`com.foreverfree.countryFlags`).
+
+**Codemagic** (personal account):
+
+- App `forever-free-apps` (id `69cc88df4f3871c66c4d3b80`). App-level groups
+  `android_credentials` (`CM_KEYSTORE`, `CM_KEYSTORE_PASSWORD`, `CM_KEY_ALIAS`,
+  `CM_KEY_PASSWORD`, `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS`, `CM_API_KEY`) and
+  `ios_credentials` (`APP_STORE_CONNECT_*` and `CERTIFICATE_PRIVATE_KEY`). No
+  Country Flags keystore variables, although `codemagic.yaml` expects
+  `CM_KEYSTORE_COUNTRY_FLAGS`.
+- `nato-alphabet-android` runs on **every push to `main`** on `mac_mini_m2`. It
+  exits early unless `apps/nato_alphabet` changed, but still uses ~2 macOS
+  minutes per push (builds #71–#73 on 2026-12-04). Stage 2 should remove
+  this trigger.
+- Account-wide code signing: iOS certificates `foreverfree` and
+  `foreverfree_distribution` (both expire 2027-12-01); Android keystores
+  `tikitorch_upload`, `tikipassport_upload`. No NATO or Country Flags keystore.
+
+**Local keys** (`%USERPROFILE%\Dropbox\private\androidkeys\`): `nato_alphabet.jks`
+(alias `nato_alphabet_key`, the leaked one), plus a plain-text password file
+and a base64 copy beside it. No Country Flags keystore.
+
 How to get both Forever Free Flutter apps onto the App Store and Google Play,
 then give them better names, icons and UI. It supersedes the stale publishing
 plan in `TODO.md` (written in April 2026, before Tiki Torch shipped) for this
@@ -366,3 +420,11 @@ default.
 ## Progress
 
 (Record findings and **Done (date)** entries here, newest last.)
+
+- **Stage 0 step 1 — Done (2026-12-04).** Inventory written at the top of
+  this file.
+- **Stage 0 step 2, first part — Done (2026-12-04).** The keystore password
+  lines removed from `TODO.md` (commit `ced1ea6`). They remain in git history
+  and the repo is public, so the key is still treated as leaked. Next: the
+  owner makes the new NATO upload key and the Country Flags key, then Claude
+  requests the Play upload key reset.
