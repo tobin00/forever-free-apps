@@ -1,5 +1,5 @@
 import 'package:country_flags/country_flags.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Consistent flag display wrapper used throughout the app.
 /// Renders an SVG flag via the country_flags package with rounded corners.

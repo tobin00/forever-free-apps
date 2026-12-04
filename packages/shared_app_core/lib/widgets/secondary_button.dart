@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Full-width or auto-width secondary (outlined) button.
 class SecondaryButton extends StatelessWidget {

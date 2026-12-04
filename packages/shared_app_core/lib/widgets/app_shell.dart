@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'content_width.dart';
 
 /// A single bottom-nav destination entry.
 class AppShellDestination {
@@ -52,7 +54,7 @@ class AppShell extends StatelessWidget {
             ),
         ],
       ),
-      body: child,
+      body: ContentWidth(child: child),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,

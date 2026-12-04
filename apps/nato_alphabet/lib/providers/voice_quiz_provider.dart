@@ -147,11 +147,13 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
 
     await _speech.listen(
       onResult: _onResult,
-      listenFor: const Duration(seconds: 6),
-      pauseFor: const Duration(seconds: 2),
-      partialResults: false,
-      cancelOnError: true,
-      onDevice: true, // use on-device recognition when available (privacy)
+      listenOptions: SpeechListenOptions(
+        listenFor: const Duration(seconds: 6),
+        pauseFor: const Duration(seconds: 2),
+        partialResults: false,
+        cancelOnError: true,
+        onDevice: true, // use on-device recognition when available (privacy)
+      ),
     );
   }
 

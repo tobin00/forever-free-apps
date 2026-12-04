@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_app_core/shared_app_core.dart';
@@ -17,6 +17,10 @@ import 'screens/reference_list_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/tricky_flags_quiz_screen.dart';
 import 'screens/typing_quiz_screen.dart';
+
+/// The app-wide router; tests reset it between cases.
+@visibleForTesting
+GoRouter get appRouter => _router;
 
 final _router = GoRouter(
   initialLocation: '/',

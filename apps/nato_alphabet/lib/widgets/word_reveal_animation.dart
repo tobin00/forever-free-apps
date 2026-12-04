@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Vertically stacked letter rows that animate in one-by-one when [isRevealed] becomes true.
 /// Use [key: ValueKey(word)] in the parent so state resets when the word changes.

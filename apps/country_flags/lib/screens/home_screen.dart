@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_app_core/shared_app_core.dart';
@@ -37,7 +37,8 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(width: 4),
         ],
       ),
-      body: ListView(
+      body: ContentWidth(
+          child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
           // ── Header ────────────────────────────────────────────────────────
@@ -138,7 +139,7 @@ class HomeScreen extends ConsumerWidget {
             onTap: () => context.push('/reference'),
           ),
         ],
-      ),
+      )),
     );
   }
 }

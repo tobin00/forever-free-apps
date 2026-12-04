@@ -198,7 +198,6 @@ class CustomQuizNotifier extends _MCQuizNotifier {
   }
 }
 
-final customQuizProvider =
-    NotifierProvider<CustomQuizNotifier, MCQuizState>(
+final customQuizProvider = NotifierProvider<CustomQuizNotifier, MCQuizState>(
   CustomQuizNotifier.new,
 );

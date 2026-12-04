@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_app_core/shared_app_core.dart';
 
@@ -28,7 +28,8 @@ class QuizResultsScreen extends StatelessWidget {
                 : '😅';
 
     return Scaffold(
-      body: SafeArea(
+      body: ContentWidth(
+          child: SafeArea(
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -87,7 +88,7 @@ class QuizResultsScreen extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Brand-wide constants shared across all Forever Free apps.
 class Brand {
   Brand._();
@@ -30,6 +32,12 @@ class Brand {
 
   static const String donationUrl = 'https://ko-fi.com/foreverfreeapps';
   static const String donationButtonLabel = 'Support These Apps';
+
+  /// Whether the donation paragraph and link may be shown on [platform].
+  /// Never on iOS: Apple rejects tips to an individual developer through an
+  /// external link (App Review guideline 3.1.1). Android and the website keep it.
+  static bool donationAllowedOn(TargetPlatform platform) =>
+      platform != TargetPlatform.iOS && platform != TargetPlatform.macOS;
 
   static const String madeWithCare = 'Made with care \u2665';
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_app_core/shared_app_core.dart';
@@ -25,7 +25,8 @@ class FlashcardScreen extends ConsumerWidget {
     final country = state.currentCountry;
 
     return Scaffold(
-      body: SafeArea(
+      body: ContentWidth(
+          child: SafeArea(
         child: Column(
           children: [
             // ── Top bar: X button + progress counter ────────────────────
@@ -69,7 +70,8 @@ class FlashcardScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.12),
+                              color: Colors.black
+                                  .withValues(alpha: isDark ? 0.4 : 0.12),
                               blurRadius: 16,
                               offset: const Offset(0, 4),
                             ),
@@ -125,9 +127,8 @@ class FlashcardScreen extends ConsumerWidget {
                       child: OutlinedButton(
                         onPressed: state.isRevealed
                             ? null
-                            : () => ref
-                                .read(flashcardProvider.notifier)
-                                .reveal(),
+                            : () =>
+                                ref.read(flashcardProvider.notifier).reveal(),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(52),
                           shape: RoundedRectangleBorder(
@@ -139,8 +140,9 @@ class FlashcardScreen extends ConsumerWidget {
                                 : AppColors.primary,
                             width: 1.5,
                           ),
-                          foregroundColor:
-                              isDark ? AppColors.primaryDark : AppColors.primary,
+                          foregroundColor: isDark
+                              ? AppColors.primaryDark
+                              : AppColors.primary,
                         ),
                         child: const Text('Reveal'),
                       ),
@@ -168,7 +170,7 @@ class FlashcardScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

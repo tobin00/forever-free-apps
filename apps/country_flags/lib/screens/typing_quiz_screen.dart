@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_app_core/shared_app_core.dart';
@@ -82,7 +82,8 @@ class _TypingQuizScreenState extends ConsumerState<TypingQuizScreen>
     final country = state.currentCountry;
 
     return Scaffold(
-      body: SafeArea(
+      body: ContentWidth(
+          child: SafeArea(
         child: Column(
           children: [
             QuizProgressHeader(
@@ -102,9 +103,8 @@ class _TypingQuizScreenState extends ConsumerState<TypingQuizScreen>
                       animation: _shakeAnim,
                       builder: (context, child) {
                         final t = _shakeAnim.value;
-                        final offset = 12 *
-                            math.sin(t * math.pi * 6) *
-                            math.max(0, 1 - t);
+                        final offset =
+                            12 * math.sin(t * math.pi * 6) * math.max(0, 1 - t);
                         return Transform.translate(
                           offset: Offset(offset, 0),
                           child: child,
@@ -234,7 +234,7 @@ class _TypingQuizScreenState extends ConsumerState<TypingQuizScreen>
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

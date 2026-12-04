@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_app_core/shared_app_core.dart';
 
 import '../models/country.dart';
@@ -33,7 +33,8 @@ class MCQuizBody extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      body: SafeArea(
+      body: ContentWidth(
+          child: SafeArea(
         child: Column(
           children: [
             // ── Progress header ────────────────────────────────────────────
@@ -110,14 +111,13 @@ class MCQuizBody extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
   AnswerCardStatus _cardStatus(MCQuizState state, Country country) {
     if (!state.isAnswered) return AnswerCardStatus.idle;
-    final isCorrect =
-        country.isoCode == state.currentQuestion.correct.isoCode;
+    final isCorrect = country.isoCode == state.currentQuestion.correct.isoCode;
     final isSelected = country.isoCode == state.selectedIsoCode;
     if (isSelected && isCorrect) return AnswerCardStatus.selectedCorrect;
     if (isSelected && !isCorrect) return AnswerCardStatus.selectedWrong;
@@ -178,9 +178,8 @@ class _NameQuestion extends StatelessWidget {
             question.correct.name,
             textAlign: TextAlign.center,
             style: theme.textTheme.displaySmall?.copyWith(
-              color: isDark
-                  ? AppColors.onBackgroundDark
-                  : AppColors.onBackground,
+              color:
+                  isDark ? AppColors.onBackgroundDark : AppColors.onBackground,
               fontWeight: FontWeight.bold,
             ),
           ),

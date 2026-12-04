@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows the quiz letter prominently. Reveals the NATO word with a fade+slide animation.
 class QuizLetterDisplay extends StatefulWidget {

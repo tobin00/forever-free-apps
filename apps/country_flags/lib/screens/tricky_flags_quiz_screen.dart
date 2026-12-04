@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -26,8 +26,7 @@ class TrickyFlagsQuizScreen extends ConsumerWidget {
 
     return MCQuizBody(
       state: state,
-      onAnswer: (iso) =>
-          ref.read(trickyFlagsQuizProvider.notifier).answer(iso),
+      onAnswer: (iso) => ref.read(trickyFlagsQuizProvider.notifier).answer(iso),
       onNext: () => ref.read(trickyFlagsQuizProvider.notifier).next(),
       onQuit: () => context.go('/'),
     );

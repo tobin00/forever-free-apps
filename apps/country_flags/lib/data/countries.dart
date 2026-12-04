@@ -100,7 +100,10 @@ class CountriesData {
     Country(name: 'Peru', isoCode: 'PE', region: 'Americas'),
     Country(name: 'Saint Kitts and Nevis', isoCode: 'KN', region: 'Americas'),
     Country(name: 'Saint Lucia', isoCode: 'LC', region: 'Americas'),
-    Country(name: 'Saint Vincent and the Grenadines', isoCode: 'VC', region: 'Americas'),
+    Country(
+        name: 'Saint Vincent and the Grenadines',
+        isoCode: 'VC',
+        region: 'Americas'),
     Country(name: 'Suriname', isoCode: 'SR', region: 'Americas'),
     Country(name: 'Trinidad and Tobago', isoCode: 'TT', region: 'Americas'),
     Country(name: 'United States', isoCode: 'US', region: 'Americas'),

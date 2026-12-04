@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/brand.dart';
 import '../theme/app_colors.dart';
+import 'content_width.dart';
 import 'donation_button.dart';
 
 /// Shared About page used by every Forever Free app.
@@ -26,12 +28,15 @@ class AboutPage extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final showDonation = Brand.donationAllowedOn(defaultTargetPlatform);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('About'),
         leading: const BackButton(),
       ),
-      body: SingleChildScrollView(
+      body: ContentWidth(
+        child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,16 +82,19 @@ class AboutPage extends StatelessWidget {
             _ContactParagraph(baseStyle: theme.textTheme.bodyLarge),
             const SizedBox(height: 20),
 
-            // Paragraph 4 — donation encouragement
-            Text(Brand.donationParagraph, style: theme.textTheme.bodyLarge),
-            const SizedBox(height: 32),
-
-            // Donation button — centered, amber outlined
-            const Center(child: DonationButton()),
+            // Paragraph 4 and the button — donation encouragement. Not on
+            // iOS: App Review rejects tips to a developer through an external
+            // link (guideline 3.1.1), so iOS shows neither.
+            if (showDonation) ...[
+              Text(Brand.donationParagraph, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 32),
+              const Center(child: DonationButton()),
+            ],
 
             const SizedBox(height: 24),
           ],
         ),
+      ),
       ),
     );
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_app_core/shared_app_core.dart';
 
@@ -50,7 +50,8 @@ class _ReferenceListScreenState extends State<ReferenceListScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: ContentWidth(
+          child: Column(
         children: [
           // ── Search bar ──────────────────────────────────────────────────
           Padding(
@@ -130,7 +131,7 @@ class _ReferenceListScreenState extends State<ReferenceListScreen> {
                   ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

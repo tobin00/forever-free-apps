@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_app_core/shared_app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/settings_provider.dart';
@@ -16,7 +17,8 @@ class SettingsScreen extends ConsumerWidget {
         title: const Text('Settings'),
         leading: const BackButton(),
       ),
-      body: ListView(
+      body: ContentWidth(
+          child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Text(
@@ -45,12 +47,11 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
             selected: {themeMode},
-            onSelectionChanged: (values) => ref
-                .read(settingsProvider.notifier)
-                .setThemeMode(values.first),
+            onSelectionChanged: (values) =>
+                ref.read(settingsProvider.notifier).setThemeMode(values.first),
           ),
         ],
-      ),
+      )),
     );
   }
 }

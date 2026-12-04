@@ -30,7 +30,8 @@ class CustomQuizConfig {
     return CustomQuizConfig(
       loopForever: loopForever ?? this.loopForever,
       direction: direction ?? this.direction,
-      countryCount: clearCountryCount ? null : (countryCount ?? this.countryCount),
+      countryCount:
+          clearCountryCount ? null : (countryCount ?? this.countryCount),
       region: clearRegion ? null : (region ?? this.region),
     );
   }

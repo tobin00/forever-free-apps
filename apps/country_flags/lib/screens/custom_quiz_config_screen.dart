@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_app_core/shared_app_core.dart';
@@ -45,7 +45,8 @@ class _CustomQuizConfigScreenState
 
     return Scaffold(
       appBar: AppBar(title: const Text('Custom Quiz')),
-      body: ListView(
+      body: ContentWidth(
+          child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           // ── Loop Forever ────────────────────────────────────────────────
@@ -60,10 +61,9 @@ class _CustomQuizConfigScreenState
                   const Text('Reshuffles after each round — use X to stop'),
               activeThumbColor:
                   isDark ? AppColors.primaryDark : AppColors.primary,
-              activeTrackColor: (isDark
-                      ? AppColors.primaryDark
-                      : AppColors.primary)
-                  .withValues(alpha: 0.4),
+              activeTrackColor:
+                  (isDark ? AppColors.primaryDark : AppColors.primary)
+                      .withValues(alpha: 0.4),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -92,8 +92,8 @@ class _CustomQuizConfigScreenState
                 ),
               ],
               selected: {_config.direction},
-              onSelectionChanged: (s) =>
-                  setState(() => _config = _config.copyWith(direction: s.first)),
+              onSelectionChanged: (s) => setState(
+                  () => _config = _config.copyWith(direction: s.first)),
               style: SegmentedButton.styleFrom(
                 selectedBackgroundColor:
                     isDark ? AppColors.primaryDark : AppColors.primary,
@@ -121,18 +121,16 @@ class _CustomQuizConfigScreenState
                         countryCount: effectiveCount,
                         clearCountryCount: effectiveCount == null,
                       )),
-                  selectedColor: (isDark
-                          ? AppColors.primaryDark
-                          : AppColors.primary)
-                      .withValues(alpha: 0.15),
+                  selectedColor:
+                      (isDark ? AppColors.primaryDark : AppColors.primary)
+                          .withValues(alpha: 0.15),
                   checkmarkColor:
                       isDark ? AppColors.primaryDark : AppColors.primary,
                   labelStyle: TextStyle(
                     color: selected
                         ? (isDark ? AppColors.primaryDark : AppColors.primary)
                         : null,
-                    fontWeight:
-                        selected ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
                   ),
                   showCheckmark: true,
                 );
@@ -161,18 +159,16 @@ class _CustomQuizConfigScreenState
                         region: region,
                         clearRegion: region == null,
                       )),
-                  selectedColor: (isDark
-                          ? AppColors.primaryDark
-                          : AppColors.primary)
-                      .withValues(alpha: 0.15),
+                  selectedColor:
+                      (isDark ? AppColors.primaryDark : AppColors.primary)
+                          .withValues(alpha: 0.15),
                   checkmarkColor:
                       isDark ? AppColors.primaryDark : AppColors.primary,
                   labelStyle: TextStyle(
                     color: selected
                         ? (isDark ? AppColors.primaryDark : AppColors.primary)
                         : null,
-                    fontWeight:
-                        selected ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
                   ),
                   showCheckmark: true,
                 );
@@ -196,7 +192,7 @@ class _CustomQuizConfigScreenState
             child: const Text('Start Quiz'),
           ),
         ],
-      ),
+      )),
     );
   }
 

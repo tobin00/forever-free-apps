@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_app_core/shared_app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/theme_mode_provider.dart';
@@ -18,7 +19,8 @@ class SettingsScreen extends ConsumerWidget {
         title: const Text('Settings'),
         leading: const BackButton(),
       ),
-      body: ListView(
+      body: ContentWidth(
+          child: ListView(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
@@ -62,13 +64,14 @@ class SettingsScreen extends ConsumerWidget {
           ),
           SwitchListTile(
             title: const Text('Enable Voice Quiz'),
-            subtitle: const Text('Uses your microphone to check spoken answers'),
+            subtitle:
+                const Text('Uses your microphone to check spoken answers'),
             value: voiceQuizEnabled,
             onChanged: (v) =>
                 ref.read(voiceQuizEnabledProvider.notifier).setEnabled(v),
           ),
         ],
-      ),
+      )),
     );
   }
 }
