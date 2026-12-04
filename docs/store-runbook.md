@@ -488,3 +488,11 @@ default.
     run time); the owner runs `scripts/set-store-secrets.ps1`; then the first
     builds. Country Flags can build now. NATO waits until Play approves the
     upload key reset.
+- **Stage 2, fonts — Done (2026-12-04).** The five weights the theme uses
+  (Nunito Bold, Sora SemiBold, Inter Regular/Medium/SemiBold) are bundled in
+  `packages/shared_app_core/assets/google_fonts/` with their OFL licences.
+  The owner approved the download. They were fetched from `fonts.gstatic.com`
+  and match google_fonts 9.0.0's SHA-256 hashes. `AppTypography.buildTextTheme`
+  sets `GoogleFonts.config.allowRuntimeFetching = false`. A test checks
+  both. A theme change that uses a new weight must bundle that file too, or
+  the text falls back to the system font.
