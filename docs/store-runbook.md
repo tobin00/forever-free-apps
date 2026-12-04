@@ -529,3 +529,8 @@ default.
   - TestFlight: build 102 is "Ready to Submit"; no export compliance question
     (the plist declares no encryption). Internal group "Internal" with
     automatic distribution; the owner was added and invited.
+- **Country Flags Play internal release — Done (2026-12-04, owner OK).**
+  Release 1.0.0 (102) published to internal testing; the track is Active.
+  Opt-in link: https://play.google.com/apps/internaltest/4700944474804011618
+  Until the store listing is filled, Play shows the temporary name
+  `com.foreverfree.country_flags`.
