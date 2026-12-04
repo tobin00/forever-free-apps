@@ -496,3 +496,28 @@ default.
   sets `GoogleFonts.config.allowRuntimeFetching = false`. A test checks
   both. A theme change that uses a new weight must bundle that file too, or
   the text falls back to the system font.
+- **Stage 2 step 3, secrets — Done (2026-12-04, owner).** The owner ran
+  `scripts/set-store-secrets.ps1`; all 12 store secrets are set on the repo.
+- **Stage 2 step 3, first Country Flags build — Done (2026-12-04).** The
+  `flags-v1.0.0` tag was pushed. Its run failed on analyze: the pubspec listed
+  two empty asset folders, which git does not keep. Fixed in `3604523`. The
+  tag was left on the old commit because moving a pushed tag needs the
+  owner's OK; the later runs were started by hand from main (Actions → Store
+  release → app flags). The second run failed on both platforms:
+  - Android: Flutter 3.50 needs Gradle 9.3.1 or newer. Both apps now match
+    the Flutter 3.50 template (Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20,
+    `android.newDsl=false`, `android.builtInKotlin=false`). The wrapper's
+    properties had been gitignored, so CI never saw them; only that file is
+    tracked now. AGP 9 dropped `proguard-android.txt`, and the named
+    `proguard-rules.pro` never existed.
+  - iOS: `xcode-project use-profiles` does not create the export plist's
+    folder; `scripts/ci/ios-ipa.sh` now runs `mkdir -p build` first.
+
+  Fixed in `e913bc6`. Run 47381268845 passed: Play internal testing has a
+  draft release (edit 03059026444069681339; Play accepted the API upload with
+  no manual first bundle), and App Store Connect accepted build 102
+  (1.0.0). Country Flags still has the default Flutter launcher icon until
+  Part B.
+- **Deadline, April 2027:** Apple warned on upload that iOS apps must be built
+  with the iOS 27 SDK (Xcode 27) from April 2027. The `macos-26` runner has the
+  iOS 26.5 SDK. Before then, move the iOS job to a runner image with Xcode 27.
