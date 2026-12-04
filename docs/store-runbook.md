@@ -461,3 +461,30 @@ default.
   is postponed. GitHub Actions is the main builder, and Codemagic is only the
   manual fallback.
 - Other notices seen: Play wants the trader status declared by 2027-02-01.
+- **Stage 2, first part — Done (2026-12-04)** (commits `1a550de`, `54e4f66`):
+  - Flutter 3.50.1 (Dart 3.14). Dependencies upgraded, including go_router 18,
+    flutter_lints 6 and google_fonts 9. Imports moved to `package:material_ui`,
+    which replaces `material.dart` from Flutter 3.47. `flutter analyze` is clean
+    for all three packages, and the tests pass (NATO 39, Country Flags 17).
+  - Ko-fi paragraph and button hidden on iOS (`Brand.donationAllowedOn`, with a
+    test). The other external links are the contact `mailto:` and NATO's
+    Wikipedia link, which are fine.
+  - Tablets: NATO now targets iPad too (`TARGETED_DEVICE_FAMILY = "1,2"`), so its
+    next App Store version needs 13" iPad screenshots. Content width is capped
+    on wide screens (`ContentWidth`). `layout_sizes_test.dart` in each app
+    renders the screens at phone and tablet sizes. NATO's quiz screens did not
+    fit phone landscape, so NATO phones are locked to portrait (Dart and
+    Info.plist) while tablets rotate freely. Country Flags fits in every
+    orientation.
+  - iOS: `ITSAppUsesNonExemptEncryption = NO` was already in both apps. No
+    app-level privacy manifest is needed: the plugins ship their own.
+  - CI: `.github/workflows/store-release.yml` builds from `nato-v*` and
+    `flags-v*` tags, or by hand from the Actions tab. The steps are in
+    `scripts/ci/` (`app.sh` maps an app key to its ids). The build number is
+    the commit count. Gradle signs from `CM_KEYSTORE_*`. `codemagic.yaml` is
+    now four manual workflows (NATO/Country Flags × Android/iOS) plus the
+    screenshot workflow, with no push trigger. NATO's version is now 1.2.0.
+  - Left for Stage 2: bundle the fonts (`google_fonts` still fetches them at
+    run time); the owner runs `scripts/set-store-secrets.ps1`; then the first
+    builds. Country Flags can build now. NATO waits until Play approves the
+    upload key reset.
