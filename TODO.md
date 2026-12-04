@@ -154,9 +154,9 @@ Keystore is backed up. `key.properties` is NOT in git.
 - [x] In Codemagic: **Teams → Environment variables → Add group** named `android_credentials`
 - [x] Add and mark each as **Secure** (so they never appear in build logs):
   - [x] `CM_KEYSTORE` = base64 string from Step 8.5
-  - [x] `CM_KEYSTORE_PASSWORD` = `Vc*rU2qtWervX7ZU`
+  - [x] `CM_KEYSTORE_PASSWORD` = (password in the password manager; removed from this public file)
   - [x] `CM_KEY_ALIAS` = `nato_alphabet_key`
-  - [x] `CM_KEY_PASSWORD` = `Vc*rU2qtWervX7ZU`
+  - [x] `CM_KEY_PASSWORD` = (password in the password manager; removed from this public file)
   - [x] `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` = entire contents of the JSON key file downloaded in Step 8.4
 - [x] Verify all 5 variables are in the `android_credentials` group
 
