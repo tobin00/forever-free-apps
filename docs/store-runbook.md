@@ -441,3 +441,23 @@ default.
   `countryflags-ios`, English (U.S.). "Country Flags" was already taken on the
   App Store, so this is a placeholder until Part B. As with Passport, Apple
   could not save Full Access, but every user has access anyway.
+- **Stage 0 step 2, NATO upload key reset — Requested (2026-12-04, owner
+  uploaded the certificate).** Reason given: "My upload key has been
+  compromised". Play confirmed with "We've received a request to reset your
+  upload key"; approval takes a day or two. Until then, NATO uploads must
+  still be signed with the old key, so wait for approval before the first
+  NATO build. On the same day Play switched NATO's app signing key to
+  "Quantum-ready (beta)" and listed the old one under "Previous app signing
+  keys", as it did for Tiki Torch and Passport.
+- **Stage 1 step 3, Country Flags — Done (2026-12-04).** Play app "Country
+  Flags", `com.foreverfree.country_flags`, app id `4975539674871009276`, App,
+  Free. The owner accepted the declarations.
+- **Stage 1 step 4 — Done (2026-12-04).** The service account
+  `codemagic-publisher@nth-aggregator-492019-t9.iam.gserviceaccount.com` now
+  has Country Flags with draft apps, both release permissions and testing
+  tracks (Play adds the read-only and quality permissions with them). It
+  already had NATO.
+- Stage 1 step 5 (Codemagic keystores `nato_upload`, `countryflags_upload`)
+  is postponed. GitHub Actions is the main builder, and Codemagic is only the
+  manual fallback.
+- Other notices seen: Play wants the trader status declared by 2027-02-01.
