@@ -1,0 +1,368 @@
+# Store runbook: NATO Alphabet and Country Flags
+
+How to get both Forever Free Flutter apps onto the App Store and Google Play,
+then give them better names, icons and UI. It supersedes the stale publishing
+plan in `TODO.md` (written in April 2026, before Tiki Torch shipped) for this
+work.
+
+It is based on what took Tiki Torch from website to both stores in three days
+(2026-11-30 to 2026-12-02). The record of that is in the tiki-torch repo
+(`C:\Users\tcozi\Documents\projects\tiki-torch`):
+
+- `docs/native.md`: signing, CI, releasing, Codemagic setup.
+- `docs/store-listing.md`: every store field and the answers given.
+
+Tiki Passport's `docs/launch-playbook.md` (`C:\Users\tcozi\Documents\projects\tikipassport`)
+is the same sequence, generalised. Read those three before starting. This
+runbook only adds what is different here.
+
+## Two parts, in this order
+
+1. **Part A: get both apps into testing on both stores, as they are.** Use
+   the current names and UI, with only the fixes needed to pass review. The
+   point is to start Play's 14-day clock now.
+2. **Part B: rename and redesign with the owner.** Then ship the result as
+   updates to the same store apps. Play testers receive updates automatically,
+   and the 14-day count does not restart.
+
+Part B can start as soon as Part A's closed tests are submitted. It does not
+have to wait for the 14 days.
+
+## The long pole
+
+The owner's Play account is a personal developer account. Each app needs its
+own closed test with **12+ opted-in testers for 14 consecutive days** before
+Play allows production. Google also reviews the closed test first, which can
+take up to about 7 days. Run both apps' closed tests at the same time, with
+the same testers (one Google Group or email list). Apple has no equivalent
+wait.
+
+## How the work is split
+
+Claude does all the console work itself, in the owner's real Chrome, using
+the Claude in Chrome tools (`mcp__claude-in-chrome__*`), not the built-in
+browser pane. That covers:
+
+- Apple Developer
+- App Store Connect
+- Play Console
+- Google Cloud
+- Codemagic
+- GitHub
+
+Don't write "owner steps" and wait. The owner is usually signed in already;
+if a page asks for a sign-in, ask the owner to do it and carry on when they
+say so.
+
+The owner only:
+
+- signs in;
+- types passwords and pastes secrets (keystore passwords, anything a
+  secrets script prompts for). Claude never types a password, key or token,
+  and never repeats one in chat, files or commits;
+- agrees to terms (IARC content rating, new agreements);
+- publishes the App Privacy label or sets EU trader status if Apple
+  requires the account holder;
+- clicks the final submit for App Review, and approves production releases.
+
+Ask in chat before anything irreversible or outward-facing: submitting for
+review, publishing a release, accepting terms, creating a paid resource,
+making the repo private, or deleting anything. Fill in everything else, then
+let the owner review and submit.
+
+After every save, reload and check the field. Don't trust the toast.
+
+## Ground rules for this repo
+
+- The repo is **public** (`tobin00/forever-free-apps`).
+- Pushing changes under `website/` to `main` deploys https://coziahr.com/foreverfree.
+- `CLAUDE.md` here says to run `flutter test` and push after changes. Follow
+  it for app code, but ask before any push that touches `website/`.
+- The owner develops on **Windows with no Mac**. iOS builds and signing happen
+  in CI.
+- **Actions budget is $0.** The tiki-torch repo is private and stays inside
+  the free minutes by building iOS on the standard `macos-26` runner only.
+  This repo's existing `codemagic.yaml` uses `mac_mini_m2` even for Android.
+  Prefer a GitHub Actions `store-release.yml` like tiki-torch's (Android on
+  `ubuntu-latest`), with Codemagic as the by-hand fallback. If the repo goes
+  private (Stage 0), the free-minutes budget applies, so check it.
+- Record what was done, with dates, as you go. Per-app details go in
+  `docs/<app>/STORE-LISTING.md` (and `IOS-STORE-LISTING.md`), and progress
+  goes in this file. Mark each step **Done (date)** with ids and names,
+  the way Tiki Passport's playbook does.
+
+## Stage 0: inventory and the leaked key (do first)
+
+1. **Find out what already exists.** Don't trust `TODO.md`'s status. Check in
+   Chrome:
+   - **Play Console:** does "NATO Phonetic Alphabet Trainer" exist, and which
+     tracks and builds does it have? (It was believed to be in closed or
+     internal testing.) Does Country Flags exist?
+   - **App Store Connect:** is there a record for NATO (the bundle id
+     `com.foreverfree.natoalphabet`), and its state? For Country Flags
+     (`com.foreverfree.countryFlags`)?
+   - **Apple Developer → Identifiers:** which App IDs exist?
+   - **Codemagic:** the forever-free-apps app, its environment groups and
+     keystores.
+
+   Write the findings at the top of this file.
+2. **Rotate the NATO Android upload key.** Its password has been in `TODO.md`
+   (Phase 8, step 8.6) in this public repo since the first commit. The `.jks`
+   file itself is not in the repo. Don't quote the password anywhere. Steps:
+   - Remove the line from `TODO.md` and commit.
+   - Ask the owner whether to make the repo private. If so, check the
+     website deploy workflow and the Actions budget still work.
+   - The owner generates a new upload keystore and sets its password (see
+     tiki-torch `docs/native.md` for the `keytool` command and the
+     `%USERPROFILE%\Dropbox\private\androidkeys\` location). Back it up.
+   - Play Console → Test and release → App integrity → **request an upload
+     key reset** with the new certificate. Google takes a day or two, so
+     start this early.
+   - Update the Codemagic keystore and the GitHub secrets.
+   - If NATO turns out to have no Play app or uploads yet, skip the reset:
+     just use the new key.
+
+   Country Flags gets its own new upload key.
+3. **Keep the existing package and bundle ids.** Users never see them, and
+   once an app exists on Play its package name can never change. Display names
+   change freely in Part B.
+   - Android: `com.foreverfree.nato_alphabet`, `com.foreverfree.country_flags`
+   - iOS: `com.foreverfree.natoalphabet`, `com.foreverfree.countryFlags`
+
+## Stage 1: identities for both apps (day one)
+
+For each app, create whatever Stage 0 found missing:
+
+1. Apple App ID (team `67DAFT673K`), with no capabilities needed.
+2. App Store Connect app record. Use the current name for now; it can be
+   renamed in a later version. Note the Apple ID it assigns.
+3. Play Console app (an app, not a game, so Samsung doesn't hide the icon in
+   Gaming Hub; category Education). Free.
+4. Play Console → Users and permissions: grant the existing publishing
+   service account (from `google-codemagic-publisher-servicepwd.json`)
+   release access to the app. Without this, CI uploads fail.
+5. Codemagic: the account-wide Apple Distribution certificate and the
+   `foreverfree_apple` App Store Connect integration already exist. Add only
+   what this repo needs.
+
+There's no sign-in or Supabase: both apps are offline with no accounts. That
+removes Tiki Torch's OAuth client and account-deletion work entirely.
+
+## Stage 2: bring the apps up to date and through CI
+
+1. **Update Flutter and the dependencies**, then run `flutter analyze` and
+   `flutter test` for both apps and `packages/shared_app_core`.
+2. **Fixes that review needs:**
+   - **Turn off `google_fonts` runtime fetching.** Bundle the fonts as assets
+     and set `GoogleFonts.config.allowRuntimeFetching = false`. The apps
+     promise no network use.
+   - **Hide the Ko-fi donation link on iOS.** Apple rejects tipping an
+     individual developer through an external link (guideline 3.1.1, whether
+     tips must use in-app purchase). Keep it on Android and the website.
+     Check the About screens for other external links.
+   - **Support iPad and Android tablets** at launch, as Tiki Torch and Passport
+     do. Check layouts at tablet sizes, and in landscape if it's allowed.
+   - **iOS:** `ITSAppUsesNonExemptEncryption = NO`, a privacy manifest if any
+     plugin needs one, and current minimum OS versions.
+   - Simplify the iOS signing script now that the tiki-torch one works
+     (`scripts/ci/` there).
+3. **CI:** copy tiki-torch's approach.
+   - Tag-triggered `store-release.yml`.
+   - Shared `scripts/ci/` used by both Actions and Codemagic.
+   - Build number from the commit count.
+   - `scripts/set-store-secrets.ps1`, which prompts the owner for secrets.
+
+   Two apps in one repo need per-app tags (e.g. `nato-v1.2.0` and
+   `flags-v1.0.0`), or a workflow input saying which app. Android goes to
+   Play internal testing, iOS to TestFlight.
+4. **Install and test:** Play internal testing on the owner's Android phone,
+   and TestFlight on the owner's iPad and iPhone.
+
+## Stage 3: store assets
+
+- **Screenshots** from the real app at device resolution, as 24-bit RGB with
+  no alpha. App Store Connect accepts PNGs with an alpha channel and then
+  fails with "Your file couldn't be saved". Sizes:
+
+  | Slot | Size |
+  |---|---|
+  | App Store iPhone (6.1"/6.3") | **1206×2622** (it rejects 6.9" there) |
+  | App Store iPad 13" | **2064×2752** |
+  | Play phone | 1080×1920 |
+  | Play 7" and 10" tablet | **exactly 9:16**, 1440×2560 |
+  | Play feature graphic | 1024×500 |
+  | Play icon | 512×512 |
+
+  This repo already has a simulator screenshot workflow in `codemagic.yaml`
+  and older assets under `docs/*/store_assets`. Reuse what's useful.
+- **Listing copy** goes in each app's `STORE-LISTING.md`, laid out like
+  tiki-torch's `docs/store-listing.md`, with character counts:
+  - subtitle: 30
+  - promotional text: 170
+  - keywords: 100, no spaces after commas
+  - short description: 80
+  - full description: 4,000
+  - App Review notes
+- **Privacy policy URL:** `privacy/` or a page on coziahr.com/foreverfree.
+  There is no account, so no deletion URL is needed.
+
+## Stage 4: Play closed tests (both apps, as early as possible)
+
+Follow the Passport playbook's Stage 4. For both apps:
+
+- **Listing:** name, short and full description, icon, feature graphic, phone
+  and tablet screenshots.
+- **Store settings:** contact email makeitforeverfree@gmail.com and the
+  website. The contact dialog only saves after a *second* "Save and publish"
+  confirmation.
+- **App content:**
+  - privacy policy;
+  - no ads;
+  - all functionality available without special access;
+  - content rating (the owner agrees to the IARC terms);
+  - target audience;
+  - data safety: collects nothing, shares nothing;
+  - no advertising ID;
+  - government, financial and health declarations.
+- **Closed testing (Alpha) track:** every country except China mainland,
+  the shared tester list, the latest build. Then Publishing overview →
+  Send for review.
+- **After approval:** add the testers on the Testers tab and send them the
+  "Join on the web" link. Watch Dashboard → "N testers currently opted-in".
+  Recruit 15–20, so it stays at 12 or more.
+
+**Target audience decision (ask the owner):**
+
+- Tiki Torch chose 13+ to keep Google's Families policy out of scope. These
+  apps collect nothing, which removes the COPPA reason.
+- But Families brings extra review rules, and an external donation link
+  aimed at children is a problem.
+- Recommend 13+ unless the owner wants the apps listed for kids.
+
+## Stage 5: App Store Connect (both apps)
+
+Follow the Passport playbook's Stage 5:
+
+- **App Information:** subtitle; category Education (Reference as the
+  secondary); age rating 4+; not in the Kids category.
+- **Pricing:** free; every region except China mainland.
+- **App Privacy:** no data collected. Publish it.
+- **1.0 version page:**
+  - copy;
+  - iPhone and iPad screenshots;
+  - the build;
+  - App Review contact (the phone number is entered only in App Store
+    Connect, never committed);
+  - notes: no sign-in, fully offline;
+  - **manual release.**
+
+The owner clicks **Add for Review** and submits. To change anything after
+submitting: withdraw, update, and have the owner resubmit with "Update Review".
+
+Whether to submit for App Review in Part A or wait for Part B's names is the
+owner's call:
+
+- Apple names are only changeable with a new version.
+- TestFlight alone needs no App Review for internal testers. External
+  TestFlight testers need a short beta review.
+
+Ask before submitting.
+
+## Part B: names and UI, with the owner
+
+Work interactively. The owner makes every taste decision; Claude brings
+options, evidence and prototypes. Use modern AI throughout, but ground the
+choices in what the store shows.
+
+### B1. Names
+
+1. **Brief.** Ask the owner what each app should feel like, who it's for
+   (pilots, radio amateurs, travellers, geography fans, kids?), and what
+   Forever Free means for the brand. Tiki Torch's tone is a reference:
+   warm, playful, specific.
+2. **Shortlist.** Propose 10–15 names per app across a few directions
+   (descriptive, playful, branded). For each, give the store title, a
+   subtitle that carries the search keywords, and a one-line rationale.
+   Store titles should be short and memorable. Keywords go in the subtitle
+   or short description, not in a keyword-stuffed title.
+3. **Check availability in Chrome** for the owner's top 3–5 per app:
+   - Play search;
+   - App Store web search;
+   - a general web search for trademark-like conflicts.
+
+   Report crowded or taken names. App Store Connect only truly confirms a
+   name when it is saved on the record.
+4. **The owner picks.** Record the decision and the reasons in each app's
+   `STORE-LISTING.md`.
+
+### B2. Visual identity and UI
+
+1. **Audit the current screens.** Take screenshots of every screen and list
+   what feels dated, cramped or inconsistent.
+2. **Two or three design directions per app**, each with a colour palette,
+   typography, an icon concept and a mock home screen plus one quiz screen.
+   Show them as HTML mockups in an Artifact so the owner can compare them on
+   a phone. Give each direction a name and a sentence of reasoning. Keep both
+   apps in one recognisable Forever Free family unless the owner wants
+   otherwise.
+3. **Icons and art.**
+   - Write detailed prompts for the owner's image generator, or draw vector
+     art directly.
+   - Iterate on what the owner likes.
+   - Check the icon at 48px and in the Android adaptive circle mask
+     (foreground at about 85%).
+   - Generate every size from one 1024px master.
+4. **Build it.**
+   - Implement the chosen direction in Flutter, through `shared_app_core`
+     for anything both apps share.
+   - Keep the apps offline, accessible (semantic labels, 48dp targets,
+     large-text safe, no information by colour alone) and correct in light
+     and dark mode.
+   - Run `flutter test` before every commit.
+5. **Review on devices.** Ship builds to Play internal testing and TestFlight.
+   The owner tries them on real devices, and Claude takes the feedback and
+   iterates.
+
+Stay on Flutter unless the owner decides otherwise. The apps are working and
+offline, and a rewrite would cost weeks for no visible gain. If a redesign
+calls for a different stack, raise it as a decision with costs, not as a
+default.
+
+### B3. Ship the new identity
+
+- Change the display names:
+  - Android: `android:label`;
+  - iOS: `CFBundleDisplayName`;
+  - `pubspec` description;
+  - the in-app strings.
+- Regenerate screenshots and the feature graphic.
+- Update both store listings, `website/` (ask before pushing), the privacy
+  page and the Ko-fi bio if it names the apps.
+- Ship as the next version to the Play closed tracks (a new review; the
+  testers stay) and to App Store Connect. A new name on Apple goes out with
+  a new version.
+
+## Stage 6: launch
+
+- **Apple** approves → the owner presses **Release**.
+- **Play:** after 14 days with 12+ testers, Dashboard → **Apply for
+  production**, and answer Google's questions about the test (how testers
+  were recruited, what feedback came in, what changed). Then promote the
+  tested build to production after the owner confirms.
+
+## Console gotchas (learned on Tiki Torch)
+
+- **App Store Connect** text fields ignore values set by script; type into
+  them. Buttons respond to JS `.click()`.
+- **Play Console** (Angular) ignores JS clicks on checkboxes and tags; use
+  real clicks. Some dialogs need a second confirm before they save.
+- **Play asset uploads** go through a side-panel library, where files added
+  together can land out of order. Add them one at a time.
+- **Avoid triggering JavaScript alert or confirm dialogs.** They freeze the
+  Chrome extension until someone dismisses them by hand.
+- **Samsung phones** move apps that Play lists as games into Gaming Hub and
+  can hide their icons. Education apps are unaffected.
+
+## Progress
+
+(Record findings and **Done (date)** entries here, newest last.)
