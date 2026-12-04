@@ -521,3 +521,11 @@ default.
 - **Deadline, April 2027:** Apple warned on upload that iOS apps must be built
   with the iOS 27 SDK (Xcode 27) from April 2027. The `macos-26` runner has the
   iOS 26.5 SDK. Before then, move the iOS job to a runner image with Xcode 27.
+- **Stage 2 step 4, Country Flags testing setup — Done (2026-12-04).**
+  - Play internal testing: testers are the account-wide email list "Tiki
+    Torch internal", which holds only the owner. Release 1.0.0 (version code
+    102) shows "Ready to release" and needed no app content first. It
+    stays a draft until the owner OKs the rollout.
+  - TestFlight: build 102 is "Ready to Submit"; no export compliance question
+    (the plist declares no encryption). Internal group "Internal" with
+    automatic distribution; the owner was added and invited.
