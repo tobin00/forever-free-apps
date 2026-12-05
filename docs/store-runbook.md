@@ -534,3 +534,26 @@ default.
   Opt-in link: https://play.google.com/apps/internaltest/4700944474804011618
   Until the store listing is filled, Play shows the temporary name
   `com.foreverfree.country_flags`.
+- **Stage 4, Country Flags closed test — in progress (2026-12-04).** Owner
+  decisions: target audience all ages, like NATO (Families policy: no ads,
+  SDKs or identifiers, so it fits; keep the Ko-fi link on the About screen
+  with no pressure); testers "Forever Free testers" (10) + "reda fiverr"
+  (36) + the owner's list; a placeholder icon until the redesign.
+  - Done: privacy policy URL, ads (none), sign-in (none), advertising ID
+    (no), government (no), financial features (none), health (none).
+  - Data safety: answered "collects nothing" and saved as a draft; it can
+    only be submitted after target audience.
+  - Waiting on the owner: content rating (contact email and IARC terms
+    first), then target audience, which allows under-13 only once the
+    rating exists. Also the store listing's AI asset declaration.
+  - Store listing drafted: name "Country Flags", short and full text from
+    `docs/country_flags/STORE-LISTING.md`, 512 icon, feature graphic, 7
+    phone screenshots (`apps/country_flags/integration_test/screenshots_test.dart`,
+    Medium Phone emulator).
+  - Placeholder icon in the app (`433ea23`); build 107 uploaded by run
+    47479880972 (Play internal draft and TestFlight).
+  - Closed testing - Alpha: all countries, the three tester lists, feedback
+    to makeitforeverfree@gmail.com; release 107 (1.0.0) drafted with notes.
+    Ask before sending it for review.
+  - Privacy page updated (`d0f24d4`): Country Flags added, NATO's optional
+    microphone use for the Voice Quiz described.
