@@ -587,6 +587,11 @@ default.
   - Flag stories: researched in their own session on branch
     `claude/flag-history-053ba6` (`assets/data/flag_history.json`, schema in
     `lib/data/flag_history.dart`); until merged the app ships an empty
-    placeholder and the cards say the story is coming.
+    placeholder and the cards say the story is coming. Merged into main
+    on 2026-12-05 (2c912e4): all 197 stories ship.
   - Launcher label and in-app name changed to Flags of the World. The Play
     and App Store listing names change with the update, not before.
+  - Checked on the Android phone and 10-inch tablet emulators (profile
+    builds of the store screenshot test). TestFlight build 114 (1.0.0,
+    redesign plus stories) uploaded on 2026-12-05 from Actions run
+    47547032310 for checking on iPhone and iPad.
