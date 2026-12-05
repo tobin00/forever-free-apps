@@ -14,7 +14,12 @@ function ff_read_projects(): array {
     $file = ff_projects_file();
     if (!is_file($file)) return ff_seed_projects();
     $projects = json_decode((string) file_get_contents($file), true);
-    return is_array($projects) ? $projects : ff_seed_projects();
+    if (!is_array($projects)) return ff_seed_projects();
+    $defaults = array_column(ff_seed_projects(), null, 'id');
+    foreach ($projects as &$project) {
+        $project['iosUrl'] ??= $defaults[$project['id']]['iosUrl'] ?? '';
+    }
+    return $projects;
 }
 
 function ff_validate_projects(mixed $value): array {
@@ -34,6 +39,13 @@ function ff_validate_projects(mixed $value): array {
         }
         if (!filter_var($project['url'], FILTER_VALIDATE_URL) || !in_array(parse_url($project['url'], PHP_URL_SCHEME), ['http', 'https'], true)) ff_fail('invalid project URL', 422);
         if (!in_array($project['accent'], ['coral', 'gold', 'blue'], true)) ff_fail('invalid project accent', 422);
+        foreach (['iosUrl' => 'apps.apple.com', 'androidUrl' => 'play.google.com'] as $field => $host) {
+            $url = $project[$field] ?? '';
+            if ($url !== '' && (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL)
+                || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_HOST) !== $host)) {
+                ff_fail("Enter a valid $host link", 422);
+            }
+        }
         $project['mediaStyle'] = $project['mediaStyle'] ?? 'cover';
         $project['image2'] = $project['image2'] ?? '';
         $project['image2Alt'] = $project['image2Alt'] ?? '';

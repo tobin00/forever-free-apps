@@ -6,6 +6,7 @@ const PROJECTS = [
     type: "Travel companion",
     description: "A treasure map for the world’s tiki bars. Discover new places, keep track of the bars you’ve visited, save the ones calling your name, and earn passport badges along the way.",
     url: "https://tikipassport.coziahr.com/",
+    "iosUrl": "https://apps.apple.com/us/app/tiki-passport/id6842290546",
     image: "projects/tiki-passport/web-map.webp",
     imageAlt: "Tiki Bar Passport map of Southern California dotted with tiki bar pins, with Trader Sam's Enchanted Tiki Bar open in a visited card",
     mediaStyle: "browsers",

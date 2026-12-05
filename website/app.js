@@ -60,6 +60,23 @@ function projectCard(project) {
   visit.href = project.url;
   visit.innerHTML = "Open project <span aria-hidden=\"true\">↗</span>";
   body.append(type, title, description, visit);
+  const stores = document.createElement("div");
+  stores.className = "store-links";
+  for (const [url, host, asset, label] of [
+    [project.iosUrl, "apps.apple.com", "app-store.svg", "Download on the App Store"],
+    [project.androidUrl, "play.google.com", "google-play.png", "Get it on Google Play"]
+  ]) {
+    if (!url || !url.startsWith(`https://${host}/`)) continue;
+    const link = document.createElement("a");
+    link.href = url;
+    const badge = document.createElement("img");
+    badge.src = "/assets/" + asset;
+    badge.alt = label + ": " + project.name;
+    if (host === "play.google.com") badge.className = "play-badge";
+    link.append(badge);
+    stores.append(link);
+  }
+  if (stores.childElementCount) body.append(stores);
   article.append(imageLink, body);
   return article;
 }

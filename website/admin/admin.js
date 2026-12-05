@@ -45,6 +45,7 @@ function readCard(card) {
   return {
     id: value("id"), name: value("name"), type: value("type"),
     description: value("description"), url: value("url"), mediaStyle: value("mediaStyle"),
+    iosUrl: value("iosUrl"), androidUrl: value("androidUrl"),
     image: value("image"), imageAlt: value("imageAlt"), image2: value("image2"),
     image2Alt: value("image2Alt"), image3: value("image3"), image3Alt: value("image3Alt"), accent: value("accent"),
     published: card.querySelector('[name="published"]').checked,
@@ -67,7 +68,7 @@ function refreshCards() {
 
 function addCard(project = {}) {
   const card = template.content.firstElementChild.cloneNode(true);
-  const fields = ["id", "name", "type", "description", "url", "mediaStyle", "image", "imageAlt", "image2", "image2Alt", "image3", "image3Alt", "accent"];
+  const fields = ["id", "name", "type", "description", "url", "iosUrl", "androidUrl", "mediaStyle", "image", "imageAlt", "image2", "image2Alt", "image3", "image3Alt", "accent"];
   fields.forEach((name) => { if (project[name] != null) card.querySelector(`[name="${name}"]`).value = project[name]; });
   if (!project.mediaStyle) card.querySelector('[name="mediaStyle"]').value = "cover";
   card.querySelector('[name="published"]').checked = project.published ?? true;
