@@ -1,0 +1,196 @@
+# Flag history data: notes
+
+`apps/country_flags/assets/data/flag_history.json` holds a short history for the flag of each of the 197 countries in `lib/data/countries.dart`, keyed by ISO code (Kosovo is `XK`). The redesigned flashcards show it under each flag, offline. `test/flag_history_data_test.dart` checks the file's coverage and limits.
+
+## Schema
+Each entry has these fields:
+- `capital`: the official capital. Where the capital is split or disputed, the field gives the common one with a note in brackets, and the entry's `disputed` line explains.
+- `adopted` and `adoptedYear`: `adopted` is display text for the current design, such as "1794 (restored 1830)". `adoptedYear` is the integer year of that design.
+- `story`: 2 to 4 sentences, at most 420 characters.
+- `colours`: a list of `name`, `hex` and `meaning`, with the meaning at most 120 characters. `hex` is an approximate sRGB swatch (`#RRGGBB`, uppercase). It follows official specifications where they exist and a typical rendering otherwise, so it is not a construction sheet.
+- `symbols`: a list of `name` and `meaning`, empty when the flag has none.
+- `funFact` (optional): at most 160 characters.
+- `disputed` (optional): one sentence.
+- `sources`: at least 2 URLs.
+
+The test checks that every country has an entry with no extra keys, the required fields and length limits, a valid hex on each colour, a non-empty capital, `adoptedYear` between 1200 and 2026, at least 2 https sources, and no em or en dashes.
+
+## Method
+- **Research:** nine regional batches were researched in parallel. Each batch looked up the adoption year and the colour meanings in at least two sources and ran a local validator.
+- **Fact-check:** every batch was then checked by hand for adoption years, recent changes and the wording of colour meanings. Fixes included:
+  - Jamaica's black: the official meaning changed in 1996.
+  - Eswatini: the shield's black and white became separate colours.
+  - Haiti: the torn-tricolour story is now marked as tradition.
+  - Some fun facts were removed because they could not be verified: Burundi, South Sudan and Myanmar.
+- **Writing rules:**
+  - Colour meanings that are not set in law are worded "Often said to stand for ...", and the entry's `disputed` line says so. Folklore is never presented as official.
+  - The text is plain English for ages 8 and up, with UK spelling and no em dashes.
+- **Recent changes checked:**
+  - Syria: independence flag, confirmed 2025.
+  - Afghanistan: white Shahada flag, 2021.
+  - Kyrgyzstan: straight sun rays, 2023.
+  - North Korea: 2026 proportions.
+  - Honduras: blue shade, navy restored January 2026.
+  - Equatorial Guinea: capital moved to Ciudad de la Paz in 2026, with the move still under way.
+  - Mauritania: 2017. Rwanda: 2001. Lesotho: 2006. Malawi: 2012 restoration. Libya: 2011. Myanmar: 2010. Iraq: 2008.
+
+## Sources
+- **CIA World Factbook:** retired in February 2026. Its country pages now only show a closure notice, so it is not cited.
+- **Flags of the World (crwflags.com mirror):** read directly for every country and cited for almost all of them.
+- **Britannica:** cited from its `flag-of-<Country>` pages. Britannica blocks automated fetching, so most of these URLs came from search results and were not read in full.
+- **Other sources:**
+  - Government sites: pmc.gov.au, naa.gov.au, teara.govt.nz, nzhistory.govt.nz, canada.ca, casarosada.gob.ar, gov.gd, foreign.gov.vc, um.dk, finland.fi, president.lv, nps.gov and WIPO Lex.
+  - WorldAtlas and Flagpedia, mainly for the second Africa and second Asia batches.
+  - News articles for recent changes: El Heraldo for Honduras, Africanews for Equatorial Guinea, Korea JoongAng Daily for North Korea and RNZ for Samoa.
+  - Carnegie for Syria.
+- **Wikipedia:** used only as a lead or a third source, never as one of the two required.
+
+## Entries marked disputed (146 of 197)
+Most of these are marked because the colour meanings are popular rather than official. The rest are marked because sources disagree on a date or designer, or because the capital is split or contested.
+
+- **DZ** (Algeria): Colour meanings are not set out in law and sources give different readings, and the link to Emir Abdelkader is traditional but unproven.
+- **BJ** (Benin): Other books link the colours to land instead, such as red for the soil, yellow for the savannas and green for palm groves.
+- **BF** (Burkina Faso): The meanings come from a 1984 government statement, and some later writers link the red to the blood of martyrs instead.
+- **BI** (Burundi): The three stars are also popularly said to stand for the Hutu, Tutsi and Twa peoples, and Gitega replaced Bujumbura as political capital in 2019.
+- **CM** (Cameroon): These colour meanings are the usual explanation rather than a definition in law.
+- **TD** (Chad): Sources disagree on the exact 1959 adoption date, giving either June or November.
+- **KM** (Comoros): The island meanings of the stripes are widely given but are not spelled out in the flag law, and Mayotte is claimed by the Comoros but governed by France.
+- **CG** (Congo): No official meaning is set out for the colours, so the meanings given are popular explanations.
+- **DJ** (Djibouti): Sources give the colour meanings in slightly different ways, and none comes from a formal law.
+- **EG** (Egypt): Some historians say the official colour meanings were attached later and that the colours come from the Arab Revolt banner.
+- **GQ** (Equatorial Guinea): Some sources date the flag to 1979, when the original arms returned, and a 2026 decree made Ciudad de la Paz the capital while the move from Malabo is still under way.
+- **ER** (Eritrea): The colour and wreath meanings come from flag books rather than a law, and the 30 leaves idea is popular but unconfirmed.
+- **SZ** (Eswatini): Mbabane is the administrative capital while Lobamba is the royal and legislative capital.
+- **ET** (Ethiopia): Older explanations of the tricolour gave different meanings, such as green for the land, yellow for peace and red for power.
+- **GM** (Gambia): Flag books give slightly different meanings for the red, green and white stripes.
+- **GN** (Guinea): The meanings come from a speech by Sekou Toure; the constitution only lists the colours.
+- **GW** (Guinea-Bissau): No official colour meanings are set in law, so the meanings given are common explanations.
+- **CI** (Ivory Coast): Other sources link the orange to the northern savannas and the green to the southern forests, and Abidjan remains the main seat of government.
+- **LR** (Liberia): The colour meanings are in the law, but the meanings of the star and the stripes are traditional and not written in it.
+- **LY** (Libya): There are no official meanings: one explanation links the colours to three regions, another to the designer's own ideas about freedom and hope.
+- **MG** (Madagascar): The colours have no official meanings, sources disagree about the green, and some give 14 rather than 21 October 1958 as the date.
+- **ML** (Mali): The colour meanings come from government statements rather than the constitution, which only describes the design.
+- **MR** (Mauritania): The link between gold and the Sahara is a common explanation, not an official one.
+- **MA** (Morocco): The colours have no official meanings, and some popular sources say the star's five points stand for the five pillars of Islam.
+- **NA** (Namibia): These meanings were given by the symbols committee chairman in 1990 and are not fixed in law.
+- **NE** (Niger): No official text gives meanings for the colours or the disc, and sources describe them differently.
+- **ST** (São Tomé and Príncipe): The constitution describes the design but gives no meanings, so these explanations are popular ones.
+- **SN** (Senegal): These meanings come from a government website, not from the constitution or any law.
+- **SO** (Somalia): The meanings come from accounts of the designer and popular sources, not from official documents.
+- **ZA** (South Africa): Officially the colours have no meanings, and South Africa has three capital cities for its government, parliament and courts.
+- **SD** (Sudan): The colour meanings are widely repeated but come from secondary sources rather than the flag law.
+- **TZ** (Tanzania): Sources give different dates in 1964 for the adoption, and Dodoma is the official capital though Dar es Salaam still hosts many offices.
+- **TG** (Togo): Many sources say the five stripes stand for Togo's five regions, but that is not part of the official explanation.
+- **TN** (Tunisia): Sources give 1827, 1831 or 1835 for the first adoption, and the colour meanings are popular rather than official.
+- **UG** (Uganda): Sources disagree on who designed the flag, and the meaning of the crane's raised leg is popular, not official.
+- **ZM** (Zambia): No law records the 1996 change, and the meaning of green is less clearly stated than the other colours.
+- **AG** (Antigua and Barbuda): No official statement of meanings is known; the meanings given are from the designer's era and popular accounts, and sources disagree on what the sun's points mean.
+- **AR** (Argentina): The law gives no official meaning for the colours, and the popular idea that the sun shows the Inca sun god Inti is not confirmed by records from the time.
+- **BZ** (Belize): The party meanings of blue and red are widely reported but the government presents the flag as a symbol of unity; a 2019 redrawing of the arms was proposed to standardise details.
+- **BO** (Bolivia): Sucre is the constitutional capital while the government sits in La Paz; older sources give slightly different colour meanings (army valour, mineral wealth, fertile land) than the 2004 decree.
+- **BR** (Brazil): The original meanings of green and yellow come from royal families, while forests and gold are later popular readings.
+- **CA** (Canada): The government gives no official meaning for red and white; ideas linking them to sacrifice or snow are popular readings.
+- **CL** (Chile): The colour meanings are traditional rather than set in law, and sources give several meanings for the star.
+- **CO** (Colombia): The colours have no meaning set in law; sources give the 1861 decree date as 26 November or 10 December.
+- **CR** (Costa Rica): The colour meanings are popular explanations rather than set in law, and sources date the present form to 1848 or to a 1906 update.
+- **DM** (Dominica): The 1978 text linked the red disc to socialism; later official wording describes it as social justice.
+- **DO** (Dominican Republic): Sources word the colour meanings in different ways, and some date the flag's exact current form to 1863 rather than 1844.
+- **EC** (Ecuador): Sources word the colour meanings differently, and the colours have no single meaning set in law.
+- **SV** (El Salvador): The colour meanings are popular rather than set in law, and sources give different 1912 dates (17 May decree, 15 September first raising).
+- **GD** (Grenada): Some sources say the flag design was approved on 6 December 1973, before it was raised at independence in 1974.
+- **GT** (Guatemala): A popular saying that the two blue stripes stand for the Pacific Ocean and the Caribbean Sea is not the official meaning.
+- **GY** (Guyana): Sources disagree on whether the black and white borders were suggested by the College of Arms in London or added by Guyana's own committee.
+- **HT** (Haiti): The colour meanings are traditional rather than set in law, and sources word them differently.
+- **HN** (Honduras): The law does not set an exact blue, so turquoise and navy blue have both been used, and the official shade is still debated in 2026.
+- **JM** (Jamaica): Until 1996 the black was said to stand for hardships overcome and to be faced; the government then changed it to strength and creativity.
+- **MX** (Mexico): The law does not give the colours an official meaning, and over time different meanings have been taught.
+- **PA** (Panama): Sources give different adoption dates (1903, 1904 or 1925) and credit either Manuel Amador Guerrero or his son with the design.
+- **PY** (Paraguay): The colour meanings are commonly taught explanations rather than set in law.
+- **PE** (Peru): The flamingo story and the colour meanings are traditions; historians say the true reason for choosing red and white is unknown.
+- **KN** (Saint Kitts and Nevis): Many people say the two stars stand for the two islands, but the official meaning is hope and liberty.
+- **LC** (Saint Lucia): Sources disagree on when the blue was lightened to today's shade, with dates around 1979 and 2002 suggested.
+- **VC** (Saint Vincent and the Grenadines): Sources give 12, 21 or 22 October 1985 as the adoption date.
+- **US** (United States): The colour meanings were given in 1782 for the Great Seal; the 1777 flag law itself gave the colours no meaning.
+- **UY** (Uruguay): The story of the sun breaking through clouds on 25 May 1810 is a popular legend.
+- **VE** (Venezuela): The colour meanings are traditional rather than set in law, and the 2006 eighth star was much debated in Venezuela.
+- **AF** (Afghanistan): Many Afghans abroad and some Afghan embassies still use the older black, red and green tricolour, and the calligraphy on the white flag is not standardised.
+- **AZ** (Azerbaijan): The meaning of the eight points of the star is not officially settled, and several explanations are given.
+- **BH** (Bahrain): The colour meanings and the link between the five points and the Five Pillars of Islam are widely reported but not stated in the 2002 decree.
+- **BT** (Bhutan): Sources disagree on when the current version was introduced, with 1969 the most common date and some suggesting about 1971.
+- **BN** (Brunei): The meanings of the yellow, white and black come from older writers, and official publications describe the crest rather than the colours.
+- **KH** (Cambodia): Sources give slightly different meanings for the colours, often tied to the motto Nation, Religion, King.
+- **CN** (China): Other explanations of the four small stars, such as four social classes, were also given in early years.
+- **GE** (Georgia): Historians disagree on how old the five-cross design really is and whether the medieval flag described in old books was Georgian.
+- **ID** (Indonesia): The colour meanings are popular explanations rather than law, and a law names Nusantara as the future capital while the government still sits in Jakarta.
+- **IR** (Iran): The meanings of the three colours are commonly given but are not set out in the constitution.
+- **IQ** (Iraq): The 2008 flag law calls them Islamic colours, and the more detailed colour meanings are popular explanations.
+- **IL** (Israel): Israel names Jerusalem as its capital, but this is not recognised by most countries.
+- **JP** (Japan): Some sources give 1870 as the adoption year, since that is when the design first became official, for merchant ships.
+- **KW** (Kuwait): Different sources word the colour meanings differently, all based on the same old poem.
+- **MY** (Malaysia): Kuala Lumpur is the official capital, but most government offices have moved to Putrajaya.
+- **MV** (Maldives): Some flag books say the current flag was officially introduced in 1968 rather than at independence in 1965.
+- **MN** (Mongolia): The meanings of the individual parts of the Soyombo come from tradition and books rather than the law.
+- **NP** (Nepal): Nepal's law gives no official colour meanings, so the meanings here are popular explanations.
+- **KP** (North Korea): Sources give different exact days in 1948 for the adoption, and the meanings vary between books.
+- **PK** (Pakistan): Sources disagree on who designed the flag and whether it was adopted on 11 or 14 August 1947.
+- **PS** (Palestine): The colour meanings come from the Arab Revolt tradition rather than a Palestinian law, and the status of Jerusalem as capital is disputed.
+- **PH** (Philippines): Sources give different dates in May and June 1898 for when the flag was first adopted.
+- **QA** (Qatar): Some flag experts doubt the nine points meaning, as the number of points changed over time.
+- **SA** (Saudi Arabia): The meanings of the green colour and the sword are popular explanations, not stated in law.
+- **LK** (Sri Lanka): Sri Jayawardenepura Kotte is the official capital, but Colombo is the largest city and hosts many government offices.
+- **SY** (Syria): Sources disagree on what the three stars first meant, and the colour meanings are traditional rather than set in law.
+- **TJ** (Tajikistan): There is no single official explanation, and books give different meanings for the colours and symbols.
+- **TH** (Thailand): These colour meanings are widely accepted but not set in law.
+- **TL** (Timor-Leste): A draft of the constitution said yellow stood for the country's wealth, and some translations still give that meaning.
+- **TR** (Turkey): Turkish law gives no meaning for the colours or symbols; the explanations are legends.
+- **TM** (Turkmenistan): Some of the meanings are commonly given explanations rather than stated in law.
+- **AE** (United Arab Emirates): There is no official colour meaning; explanations come from the designer and from popular sources.
+- **UZ** (Uzbekistan): Sources give slightly different explanations for the stars and colours.
+- **VN** (Vietnam): Sources list the five groups slightly differently, some naming traders instead of young people.
+- **YE** (Yemen): The colour meanings are popular explanations, and the internationally recognised government has worked from Aden since Sanaa was taken in 2014.
+- **AL** (Albania): The meaning of the red is popular tradition, not set out in law.
+- **AD** (Andorra): The 1866 date and the link between each colour and France or Spain come from tradition and are not firmly documented.
+- **AT** (Austria): The blood-stained tunic story is a legend; historians trace the colours to the Babenberg coat of arms.
+- **BA** (Bosnia and Herzegovina): The link between the triangle and the map shape is a common explanation rather than part of the official description.
+- **BG** (Bulgaria): The colour meanings are popular explanations and are not set out in Bulgarian law.
+- **HR** (Croatia): Sources give different historical origins for the three colours.
+- **CZ** (Czech Republic): What the blue stands for is debated: Moravia and Slovakia are both common explanations, and some say it is simply a Slavic colour.
+- **DK** (Denmark): The 1219 legend is not historical, and sources differ on when it became the national flag, with some giving 1625.
+- **EE** (Estonia): The colour meanings come from tradition and poetry rather than law.
+- **FI** (Finland): Sources give 27, 28 or 29 May 1918 for the original flag law, and the colour meanings are popular, not official.
+- **FR** (France): The Paris and monarchy explanations are common but not certain, and other meanings were invented later.
+- **DE** (Germany): The link to the Lutzow Free Corps uniforms of 1813 is a popular explanation; the colours' exact origin is debated.
+- **GR** (Greece): The nine syllables story and the colour meanings are traditional explanations rather than official ones.
+- **HU** (Hungary): The meanings strength, faithfulness and hope are widely repeated but are not stated in Hungarian law.
+- **IS** (Iceland): The fire, ice and mountains meanings are popular explanations, not stated in the flag law.
+- **IE** (Ireland): These meanings come from the flag's founders and are widely accepted, but the Constitution itself does not state them.
+- **IT** (Italy): There is no official meaning for the colours, and historians offer several explanations for where green came from.
+- **XK** (Kosovo): Kosovo's independence is recognised by many countries but not by others, including Serbia.
+- **LV** (Latvia): The legend of a wounded leader wrapped in a white sheet is a story, and the colour meanings are traditional, not legal.
+- **LI** (Liechtenstein): The colour meanings were given by head of government Josef Hoop in 1937, long after the colours came into use.
+- **LT** (Lithuania): Sources give slightly different meanings, and dates for the 1988 to 1989 restoration differ.
+- **MT** (Malta): The story that Count Roger gave Malta its colours in 1091 is a tradition without firm proof.
+- **MD** (Moldova): The colour meanings are popular explanations and are not set out in law.
+- **ME** (Montenegro): Podgorica is the capital, while the constitution names Cetinje as the old royal capital; the colour meaning comes from history, not law.
+- **NL** (Netherlands): Why orange turned into red is not certain, and Amsterdam is the capital while the government sits in The Hague.
+- **MK** (North Macedonia): There is no official meaning for the red, and the sun's link to the national anthem is a common explanation.
+- **NO** (Norway): The link to the ideals of freedom is a common explanation from the time, not an official meaning.
+- **PT** (Portugal): The meanings come from the 1910 flag commission, and the stories behind the castles and shields are traditional.
+- **RO** (Romania): The colour meanings come from the 1848 motto Liberty, Justice, Brotherhood and are not set out in law.
+- **RU** (Russia): Russian law gives no meanings for the colours, and the commonly repeated ones vary between sources.
+- **SM** (San Marino): The colour meanings are traditional explanations rather than set in law.
+- **RS** (Serbia): The colours have no official meanings, and the link to the Russian flag is a common explanation.
+- **SK** (Slovakia): The colours have no official meanings, and the names of the three hills are traditional.
+- **ES** (Spain): The link to Castile and Aragon is a common explanation; the 1785 choice was mainly about being easy to see at sea.
+- **CH** (Switzerland): Switzerland has no capital set in law: Bern is officially called the federal city.
+- **UA** (Ukraine): The sky and wheat fields meaning is popular rather than official; the colours actually come from old coats of arms.
+- **VA** (Vatican City): The link between the colours and the keys is a common explanation; the colours come from the Papal States.
+- **MH** (Marshall Islands): Sources disagree on which four centres the long rays stand for, listing Majuro, Jaluit and Wotje plus either Ebeye or Kwajalein.
+- **NR** (Nauru): Nauru has no official capital; Yaren is where the government and parliament sit.
+- **PW** (Palau): Some have linked the design to the flag of Japan, but the designer said there was no special connection.
+- **PG** (Papua New Guinea): Sources disagree on whether Susan Karike was 15 or 18 when she designed the flag.
+- **WS** (Samoa): There is no official meaning for the colours, and sources give different readings, such as loyalty for red and patriotism for blue.
+- **SB** (Solomon Islands): The meaning of the stars changed over time, and the country now has nine provinces, not five.
+- **TO** (Tonga): The white has no meaning given by the king; purity is a common modern reading.
+- **TV** (Tuvalu): The ocean meaning for light blue is a common reading rather than an official one.
+- **VU** (Vanuatu): Sources give slightly different colour meanings, and botanists are unsure whether the namele is a fern, a palm or a cycad.
