@@ -534,7 +534,7 @@ default.
   Opt-in link: https://play.google.com/apps/internaltest/4700944474804011618
   Until the store listing is filled, Play shows the temporary name
   `com.foreverfree.country_flags`.
-- **Stage 4, Country Flags closed test — ready to send (2026-12-05).** Owner
+- **Stage 4, Country Flags closed test — sent for review (2026-12-05, owner OK).** Owner
   decisions: target audience all ages, like NATO (Families policy: no ads,
   SDKs or identifiers, so it fits; keep the Ko-fi link on the About screen
   with no pressure); testers "Forever Free testers" (10) + "reda fiverr"
@@ -566,3 +566,7 @@ default.
     optional and left empty. The listing and the closed release (no errors,
     "Ready to release") are saved: Publishing overview shows 15 changes
     waiting to be sent for review.
+  - Sent for review 2026-12-05 with the owner's OK (Publishing overview:
+    "Changes in review"; Google's quick checks run first, then review takes
+    up to about 7 days). Next: once approved, get 12+ testers opted in and
+    keep them for 14 days before applying for production.
