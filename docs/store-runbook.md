@@ -611,3 +611,25 @@ default.
     the owner picks it and saves, then "Submit changes for review".
   - Play dashboard showed 0 testers opted in on 2026-12-05: the 14-day
     clock starts only once 12+ testers join from the opt-in link.
+- **Part B, new icon and App Store listing (2026-12-05).**
+  - New globe-and-flag icon from the owner's ChatGPT art (4bef60f): source
+    files in `apps/country_flags/assets/icon/source/`; adaptive foreground
+    recentred inside the safe zone, cream background #F2E7D4, monochrome
+    layer for themed icons. flutter_launcher_icons also rewrites
+    `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` in
+    `project.pbxproj` to `AppIcon`: a known bug, so that change is reverted.
+  - Builds 119 (run 47566978518): iOS on TestFlight; Android failed once
+    on a corrupt NDK download on the runner, re-run of the failed job
+    passed.
+  - Play: closed testing 115 cleared review and is available to testers.
+    Closed testing release 119 saved (Publishing overview, not yet sent).
+    Listing icon and feature graphic swapped and saved as a draft; the
+    review step needs the owner's AI asset declaration (the icon art is
+    AI-made), then Save and "Submit changes for review".
+  - App Store: name "Flags of the World - Free" (the plain name and
+    "Flags of the World: Quiz" were taken), subtitle, Education/Reference.
+    Version 1.0 filled: promotional text, description, keywords, support
+    URL, 7 iPhone 6.3" and 7 iPad 13" screenshots, build 119, review notes,
+    no sign-in, manual release. Left for the owner: copyright, review
+    contact (name, phone, email), Content Rights, age rating, App Privacy,
+    then "Add for Review" and submit.

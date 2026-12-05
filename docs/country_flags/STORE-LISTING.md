@@ -80,7 +80,7 @@ Flags of the World is part of Forever Free, a small collection of useful apps ma
 
 ## Apple App Store
 
-**Name:** Flags of the World (check it is free in App Store Connect; fall back to "Flags of the World: Quiz")
+**Name:** Flags of the World - Free ("Flags of the World" and "Flags of the World: Quiz" were taken)
 
 **Subtitle** (max 30 chars):
 > Flag quiz & flashcards
@@ -89,7 +89,7 @@ Flags of the World is part of Forever Free, a small collection of useful apps ma
 > Learn all 197 flags with flashcards and quizzes. Free forever: no ads, no tracking, works offline.
 
 **Keywords** (max 100 chars, comma-separated):
-> flags,world,countries,geography,quiz,flashcards,trivia,learn,capital,map,offline,education
+> flags,world,countries,geography,quiz,flashcards,trivia,learn,map,offline,education,passport
 
 **Description:** the Play full description above.
 
