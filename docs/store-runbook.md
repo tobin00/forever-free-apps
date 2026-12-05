@@ -534,7 +534,7 @@ default.
   Opt-in link: https://play.google.com/apps/internaltest/4700944474804011618
   Until the store listing is filled, Play shows the temporary name
   `com.foreverfree.country_flags`.
-- **Stage 4, Country Flags closed test — in progress (2026-12-04).** Owner
+- **Stage 4, Country Flags closed test — ready to send (2026-12-05).** Owner
   decisions: target audience all ages, like NATO (Families policy: no ads,
   SDKs or identifiers, so it fits; keep the Ko-fi link on the About screen
   with no pressure); testers "Forever Free testers" (10) + "reda fiverr"
@@ -545,7 +545,7 @@ default.
     only be submitted after target audience.
   - Waiting on the owner: content rating (contact email and IARC terms
     first), then target audience, which allows under-13 only once the
-    rating exists. Also the store listing's AI asset declaration.
+    rating exists. Also the store listing's AI asset declaration (all done 2026-12-05, below).
   - Store listing drafted: name "Country Flags", short and full text from
     `docs/country_flags/STORE-LISTING.md`, 512 icon, feature graphic, 7
     phone screenshots (`apps/country_flags/integration_test/screenshots_test.dart`,
@@ -557,3 +557,12 @@ default.
     Ask before sending it for review.
   - Privacy page updated (`d0f24d4`): Country Flags added, NATO's optional
     microphone use for the Voice Quiz described.
+  - 2026-12-05: the owner finished content rating, target audience (6-8
+    through 18+) and data safety, and the AI asset declaration ("Don't
+    label assets"). Store settings: App / Education; tags Education,
+    Encyclopedia, Primary education, Study guide, Test preparation (Play has
+    no geography or quiz tags); contact email makeitforeverfree@gmail.com.
+    Phone screenshots re-attached in order 01 to 07; tablet screenshots are
+    optional and left empty. The listing and the closed release (no errors,
+    "Ready to release") are saved: Publishing overview shows 15 changes
+    waiting to be sent for review.
