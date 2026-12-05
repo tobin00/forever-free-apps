@@ -633,3 +633,13 @@ default.
     no sign-in, manual release. Left for the owner: copyright, review
     contact (name, phone, email), Content Rights, age rating, App Privacy,
     then "Add for Review" and submit.
+  - Later on 2026-12-05: owner submitted the Play changes (closed testing
+    119, new icon and feature graphic) and filled copyright and review
+    contact. Claude set the App Store price to Free, availability to all
+    175 countries, and the privacy policy URL. Game Center stays off (the
+    box had been ticked by mistake). Claude's permission checks block it
+    from answering Apple's declarations, so the owner does Content Rights
+    (yes: third-party content with rights; the flag art is from the MIT
+    country_flags package and the fonts are OFL), the age rating (all
+    "None", 4+), App Privacy ("No, we do not collect data", then Publish),
+    then Add for Review and Submit.
