@@ -1,8 +1,7 @@
-# Store Listing — Country Flags
+# Store Listing — Flags of the World
 
-> Status: v1 listing for the Play closed test (2026-12-04). The name, icon,
-> feature graphic and screenshots are placeholders until the Part B redesign
-> (`docs/store-runbook.md`).
+> Status: redesign listing, Flags of the World (2026-12-05). The icon is
+> still the v1 placeholder.
 
 ---
 
@@ -16,30 +15,37 @@ Chosen by the owner on 2026-12-05 (Part B1). The v1 closed test went out as
 The launcher label is the full name; iOS shortens it on the home screen.
 
 **Short description** (max 80 chars):
-> Learn every flag in the world with quizzes and flashcards. Free, no ads.
+> Learn every flag and the story behind it, with quizzes. Free, no ads.
 
 **Full description** (max 4000 chars):
 ```
-Learn the flags of all 197 countries, at your own pace, with no ads and no internet needed.
+Learn the flags of all 197 countries, and the story behind each one. No ads, no tracking, no internet needed.
 
-Country Flags turns flag learning into quick, satisfying practice. Flip through flashcards, test yourself with multiple-choice and typing quizzes, and focus on the flags you keep getting wrong.
+Every flag has a reason. Flags of the World teaches you to recognise them and tells you why they look the way they do: when each flag was adopted, what its colours stand for and what its symbols mean.
+
+FILL YOUR FLAG PASSPORT
+Get a flag right three times in a row, in three different quizzes, and it earns a stamp in your passport. Watch the world map light up, region by region, as you master them.
 
 WAYS TO LEARN
-• Flashcards: flip through every flag and check yourself
-• Multiple choice: pick the right flag for a country, or the right country for a flag
+• Flashcards: flip each card to read the flag's story
+• Daily journey: a fresh set of 10 flags every day, with a day streak
+• Multiple choice: pick the right country for each flag
 • Typing: name the country from memory
+• Tricky flags: tell apart look-alikes, like Indonesia and Monaco, or Chad and Romania
 • Mistakes: replay only the flags you got wrong
-• Tricky flags: tell apart the ones that look almost the same, like Indonesia and Monaco, or Ireland and Côte d'Ivoire
 • Custom quiz: choose the region, how many flags and the quiz style
-• All flags: browse and search the full list from A to Z
+• All flags: browse and search every flag, with its story
+
+TWO LOOKS
+Atlas, warm paper and postcards, or Arcade, neon with scores and combos. Each in light and dark.
 
 MADE TO BE TRUSTED
 • Completely free: no ads, no subscriptions, no in-app purchases
 • Works fully offline
 • Collects no data at all: no accounts, no tracking, no analytics
-• Light and dark mode, phone and tablet
+• Made for phones and tablets
 
-Country Flags is part of Forever Free, a small collection of useful apps made in the spirit of early internet shareware. No tricks, just a good tool made with care.
+Flags of the World is part of Forever Free, a small collection of useful apps made in the spirit of early internet shareware. No tricks, just a good tool made with care.
 ```
 
 **Category:** Education
@@ -50,21 +56,25 @@ Country Flags is part of Forever Free, a small collection of useful apps made in
 
 ---
 
-## Graphics (placeholders)
+## Graphics
 
 - App icon 512×512 and the in-app launcher icon: white flag with a globe on
-  the Forever Free teal (`apps/country_flags/assets/icon/`).
-- Feature graphic 1024×500: the icon, "Country Flags", "Learn every flag in
-  the world", "FREE · OFFLINE · NO ADS".
-- Phone screenshots (1080×2400), from
-  `apps/country_flags/integration_test/screenshots_test.dart`:
-  1. Home
-  2. Multiple choice question
-  3. Multiple choice answered
-  4. Flashcard
-  5. Flashcard revealed
-  6. Tricky flags
-  7. All flags list
+  teal (`apps/country_flags/assets/icon/`, `store_assets/icon_512.png`). Still
+  the v1 placeholder.
+- Feature graphic 1024×500 (`store_assets/feature_graphic_1024x500.png`):
+  Atlas paper with airmail stripes, the icon, "Flags of the World", "Every
+  flag, and the story behind it", "FREE · OFFLINE · NO ADS".
+- Screenshots from `apps/country_flags/integration_test/screenshots_test.dart`,
+  taken on an Android emulator resized with `adb shell wm size/density` to
+  each store's slot (phone 1080×2400, 7" and 10" tablets 1440×2560, iPhone
+  1206×2622, iPad 13" 2064×2752), flattened to RGB:
+  1. Home: the flag passport and map
+  2. Flashcard
+  3. Flashcard story
+  4. Daily journey question
+  5. Daily journey answered
+  6. A flag's page
+  7. Home in the Arcade look
 
 ---
 
@@ -80,3 +90,17 @@ Country Flags is part of Forever Free, a small collection of useful apps made in
 
 **Keywords** (max 100 chars, comma-separated):
 > flags,world,countries,geography,quiz,flashcards,trivia,learn,capital,map,offline,education
+
+**Description:** the Play full description above.
+
+**Category:** Education (secondary: Reference). Age rating 4+. Not in the
+Kids category.
+
+**Support URL:** https://tobin00.github.io/forever-free-apps/
+
+**Privacy policy:** https://tobin00.github.io/forever-free-apps/privacy/
+
+**App Review notes:**
+> No sign-in or account. The app works fully offline and collects no data.
+> All features are free; there are no purchases. The Ko-fi link on the
+> About screen opens a web page for optional tips.

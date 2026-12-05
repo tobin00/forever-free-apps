@@ -595,3 +595,19 @@ default.
     builds of the store screenshot test). TestFlight build 114 (1.0.0,
     redesign plus stories) uploaded on 2026-12-05 from Actions run
     47547032310 for checking on iPhone and iPad.
+- **Part B, Flags of the World update to the stores (2026-12-05, owner OK
+  to build, update listings and send for review).**
+  - Builds: Android 1.0.0 build 115 (run 47548913246), iOS 1.0.0 build 114
+    (run 47547032310).
+  - New assets in `docs/country_flags/store_assets/`: Atlas feature graphic,
+    and 7 screenshots per slot (Play phone 1080×2400, Play 7" and 10"
+    1440×2560, iPhone 1206×2622, iPad 13" 2064×2752). Taken on the
+    Tablet_10inch emulator resized with `adb shell wm size` and `wm density`,
+    then flattened to RGB. Copy in `docs/country_flags/STORE-LISTING.md`.
+  - Play: listing renamed Flags of the World with the new short and full
+    text, feature graphic, phone and 7"/10" tablet screenshots. Closed
+    testing release 115 (1.0.0) saved with notes; Publishing overview lists
+    it. The listing's review step asks for the AI asset declaration again:
+    the owner picks it and saves, then "Submit changes for review".
+  - Play dashboard showed 0 testers opted in on 2026-12-05: the 14-day
+    clock starts only once 12+ testers join from the opt-in link.
