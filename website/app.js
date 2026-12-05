@@ -58,7 +58,7 @@ function projectCard(project) {
   const visit = document.createElement("a");
   visit.className = "project-link";
   visit.href = project.url;
-  visit.innerHTML = "Open project <span aria-hidden=\"true\">↗</span>";
+  visit.innerHTML = "Open in browser <span aria-hidden=\"true\">↗</span>";
   body.append(type, title, description);
   const stores = document.createElement("div");
   stores.className = "store-links";
