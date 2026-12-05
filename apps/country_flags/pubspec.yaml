@@ -1,5 +1,5 @@
 name: ff_country_flags
-description: Forever Free Country Flags — learn the flags of every country, free and offline.
+description: Forever Free Flags of the World — learn the flags of every country, free and offline.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -17,12 +17,12 @@ dependencies:
   country_flags: ^4.1.2
   shared_app_core:
     path: ../../packages/shared_app_core
+  google_fonts: ^9.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  google_fonts: ^9.0.0
   integration_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.3
@@ -38,3 +38,10 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+  assets:
+    # The story behind each flag, shown on the flashcards and the flag page.
+    - assets/data/flag_history.json
+    # Bundled so google_fonts never downloads them: the app promises no network
+    # use. Exactly the files google_fonts would fetch (checked by SHA-256),
+    # named as it expects; OFL licence texts alongside.
+    - assets/google_fonts/

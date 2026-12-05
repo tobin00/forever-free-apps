@@ -570,3 +570,23 @@ default.
     "Changes in review"; Google's quick checks run first, then review takes
     up to about 7 days). Next: once approved, get 12+ testers opted in and
     keep them for 14 days before applying for production.
+- **Part B, Country Flags redesign — in progress (2026-12-05).** Owner
+  decisions: name **Flags of the World**; the Atlas look is the default, with
+  Arcade selectable in Settings; light and dark for both; phones and tablets
+  on Android and iOS; every flashcard teaches the flag's story.
+  - Built: Atlas/Arcade themes (`lib/theme/flags_theme.dart`, bundled
+    Fraunces, Bungee, Sora and Inter weights checked by SHA-256), new home
+    with the flag passport (a dot per country at its real place, filled with
+    its continent's colour once mastered; `lib/data/country_geo.dart`, from
+    mledoze/countries, ODbL), the daily set of 10 (same for everyone each
+    day, offline), the day streak, restyled quizzes and results, flashcards
+    that flip and swipe, a flag page from the A to Z list, Settings with the
+    look picker and "Start over".
+  - Mastery: right 3 times in a row, each in a different quiz session; the
+    stamp stays after a later miss, which sends the flag back to Mistakes.
+  - Flag stories: researched in their own session on branch
+    `claude/flag-history-053ba6` (`assets/data/flag_history.json`, schema in
+    `lib/data/flag_history.dart`); until merged the app ships an empty
+    placeholder and the cards say the story is coming.
+  - Launcher label and in-app name changed to Flags of the World. The Play
+    and App Store listing names change with the update, not before.

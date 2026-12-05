@@ -9,10 +9,11 @@
 ## Google Play Store
 
 **App name** (max 30 chars):
-> Forever Free Country Flags
+> Flags of the World
 
-Same placeholder as the App Store record ("Country Flags" alone is taken
-there). The real name is chosen in Part B1.
+Chosen by the owner on 2026-12-05 (Part B1). The v1 closed test went out as
+"Country Flags"; the new name goes on the listing with the redesign update.
+The launcher label is the full name; iOS shortens it on the home screen.
 
 **Short description** (max 80 chars):
 > Learn every flag in the world with quizzes and flashcards. Free, no ads.
@@ -69,7 +70,7 @@ Country Flags is part of Forever Free, a small collection of useful apps made in
 
 ## Apple App Store
 
-**Name:** Forever Free Country Flags (placeholder)
+**Name:** Flags of the World (check it is free in App Store Connect; fall back to "Flags of the World: Quiz")
 
 **Subtitle** (max 30 chars):
 > Flag quiz & flashcards

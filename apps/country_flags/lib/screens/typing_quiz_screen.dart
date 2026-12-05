@@ -3,11 +3,14 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_app_core/shared_app_core.dart';
 
+import '../models/mc_quiz_state.dart';
+import '../models/quiz_result.dart';
 import '../providers/typing_quiz_provider.dart';
-import '../widgets/flag_widget.dart';
+import '../theme/flags_theme.dart';
+import '../widgets/celebration.dart';
 import '../widgets/quiz_progress_header.dart';
+import '../widgets/ui.dart';
 
 class TypingQuizScreen extends ConsumerStatefulWidget {
   const TypingQuizScreen({super.key});
@@ -65,176 +68,135 @@ class _TypingQuizScreenState extends ConsumerState<TypingQuizScreen>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(typingQuizProvider);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final p = context.palette;
 
-    ref.listen<TypingQuizState>(typingQuizProvider, (_, next) {
-      if (next.isComplete) {
-        context.go('/quiz-results', extra: {
-          'right': next.rightCount,
-          'wrong': next.wrongCount,
-        });
+    QuizResult result(TypingQuizState s) => QuizResult(
+          title: 'Typing',
+          right: s.rightCount,
+          wrong: s.wrongCount,
+          bestStreak: s.bestStreak,
+          misses: [for (final (iso, typed) in s.misses) Miss(iso, typed)],
+          againRoute: '/typing',
+          restart: (ref) => ref.invalidate(typingQuizProvider),
+        );
+
+    ref.listen<TypingQuizState>(typingQuizProvider, (prev, next) {
+      if (next.isComplete && !(prev?.isComplete ?? false)) {
+        context.go('/quiz-results', extra: result(next));
       }
     });
 
-    if (state.isComplete) return const SizedBox.shrink();
+    if (state.isComplete) return const Scaffold(body: SizedBox.shrink());
 
     final country = state.currentCountry;
 
     return Scaffold(
-      body: ContentWidth(
-          child: SafeArea(
-        child: Column(
+      body: SafeArea(
+        child: Stack(
           children: [
-            QuizProgressHeader(
-              currentIndex: state.currentIndex,
-              total: state.total,
-              rightCount: state.rightCount,
-              wrongCount: state.wrongCount,
-              onQuit: () => context.go('/'),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                child: Column(
-                  children: [
-                    // ── Flag (with shake animation on wrong) ──────────────
-                    AnimatedBuilder(
-                      animation: _shakeAnim,
-                      builder: (context, child) {
-                        final t = _shakeAnim.value;
-                        final offset =
-                            12 * math.sin(t * math.pi * 6) * math.max(0, 1 - t);
-                        return Transform.translate(
-                          offset: Offset(offset, 0),
-                          child: child,
-                        );
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.12),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: FlagWidget(
-                          isoCode: country.isoCode,
-                          height: 160,
-                          borderRadius: 12,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // ── Text input ────────────────────────────────────────
-                    TextField(
-                      controller: _controller,
-                      focusNode: _focusNode,
-                      autofocus: true,
-                      textCapitalization: TextCapitalization.words,
-                      enabled: !state.isAnswered,
-                      onSubmitted: (_) {
-                        if (!state.isAnswered) _submit();
-                      },
-                      decoration: InputDecoration(
-                        hintText: 'Type the country name…',
-                        filled: true,
-                        fillColor:
-                            isDark ? AppColors.surfaceDark : AppColors.surface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: isDark
-                                ? AppColors.dividerDark
-                                : AppColors.divider,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: isDark
-                                ? AppColors.primaryDark
-                                : AppColors.primary,
-                            width: 2,
-                          ),
-                        ),
-                        disabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: isDark
-                                ? AppColors.dividerDark
-                                : AppColors.divider,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // ── Feedback banner ───────────────────────────────────
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: state.isAnswered
-                          ? _FeedbackBanner(
-                              key: ValueKey(state.currentIndex),
-                              status: state.status,
-                              countryName: country.name,
-                              isDark: isDark,
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // ── Action button ─────────────────────────────────────
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 150),
-                      child: state.isAnswered
-                          ? FilledButton(
-                              key: const ValueKey('next'),
-                              onPressed: _next,
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(52),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(26),
-                                ),
-                                backgroundColor: isDark
-                                    ? AppColors.primaryDark
-                                    : AppColors.primary,
-                              ),
-                              child: const Text('Next'),
-                            )
-                          : FilledButton(
-                              key: const ValueKey('submit'),
-                              onPressed: _submit,
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(52),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(26),
-                                ),
-                                backgroundColor: isDark
-                                    ? AppColors.primaryDark
-                                    : AppColors.primary,
-                              ),
-                              child: const Text('Submit'),
-                            ),
-                    ),
-                  ],
+            Column(
+              children: [
+                PageWidth(
+                  child: QuizProgressHeader(
+                    currentIndex: state.currentIndex,
+                    total: state.total,
+                    answered: state.isAnswered,
+                    streak: state.streak,
+                    onQuit: () => state.rightCount + state.wrongCount > 0
+                        ? context.go('/quiz-results', extra: result(state))
+                        : context.go('/'),
+                  ),
                 ),
-              ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    child: PageWidth(
+                      maxWidth: 520,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            p.isArcade ? 'NAME THIS FLAG' : 'Name this flag',
+                            textAlign: TextAlign.center,
+                            style: p.isArcade ? p.eyebrow().copyWith(fontSize: 13) : p.display(22),
+                          ),
+                          const SizedBox(height: 16),
+                          // ── Flag (with shake animation on wrong) ──────
+                          AnimatedBuilder(
+                            animation: _shakeAnim,
+                            builder: (context, child) {
+                              final t = _shakeAnim.value;
+                              final offset = 12 * math.sin(t * math.pi * 6) * math.max(0, 1 - t);
+                              return Transform.translate(offset: Offset(offset, 0), child: child);
+                            },
+                            child: Center(
+                              child: LayoutBuilder(
+                                builder: (context, c) => FramedFlag(
+                                  isoCode: country.isoCode,
+                                  width: (c.maxWidth - 40).clamp(160.0, 300.0),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                          TextField(
+                            controller: _controller,
+                            focusNode: _focusNode,
+                            autofocus: true,
+                            textCapitalization: TextCapitalization.words,
+                            enabled: !state.isAnswered,
+                            style: p.body(17, weight: FontWeight.w600),
+                            onSubmitted: (_) {
+                              if (!state.isAnswered) _submit();
+                            },
+                            decoration: const InputDecoration(
+                              labelText: 'Country name',
+                              hintText: 'Type the country name',
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: state.isAnswered
+                                ? _FeedbackBanner(
+                                    key: ValueKey(state.currentIndex),
+                                    status: state.status,
+                                    countryName: country.name,
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                PageWidth(
+                  maxWidth: 520,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: state.isAnswered
+                          ? BigButton(
+                              key: const ValueKey('next'),
+                              label: state.currentIndex + 1 >= state.total ? 'See results' : 'Next',
+                              onPressed: _next,
+                            )
+                          : BigButton(
+                              key: const ValueKey('submit'),
+                              label: 'Check',
+                              onPressed: _submit,
+                            ),
+                    ),
+                  ),
+                ),
+              ],
             ),
+            if (state.status == TypingAnswerStatus.correct)
+              Positioned.fill(child: Celebration(key: ValueKey(state.currentIndex))),
           ],
         ),
-      )),
+      ),
     );
   }
 }
@@ -244,102 +206,44 @@ class _TypingQuizScreenState extends ConsumerState<TypingQuizScreen>
 class _FeedbackBanner extends StatelessWidget {
   final TypingAnswerStatus status;
   final String countryName;
-  final bool isDark;
 
   const _FeedbackBanner({
     super.key,
     required this.status,
     required this.countryName,
-    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return switch (status) {
-      TypingAnswerStatus.correct => _banner(
-          context: context,
-          icon: Icons.check_circle_outline,
-          iconColor: AppColors.success,
-          bg: isDark ? const Color(0xFF1B5E20) : const Color(0xFFE8F5E9),
-          title: 'Correct!',
-          titleColor: AppColors.success,
-          theme: theme,
-        ),
-      TypingAnswerStatus.soClose => _banner(
-          context: context,
-          icon: Icons.tips_and_updates_outlined,
-          iconColor: const Color(0xFFF57C00),
-          bg: isDark ? const Color(0xFF7E3500) : const Color(0xFFFFF3E0),
-          title: 'So Close!',
-          titleColor: const Color(0xFFF57C00),
-          subtitle: 'The answer is: $countryName',
-          theme: theme,
-        ),
-      TypingAnswerStatus.wrong => _banner(
-          context: context,
-          icon: Icons.cancel_outlined,
-          iconColor: AppColors.error,
-          bg: isDark ? const Color(0xFF7F0000) : const Color(0xFFFFEBEE),
-          title: 'Not quite',
-          titleColor: AppColors.error,
-          subtitle: 'The answer is: $countryName',
-          theme: theme,
-        ),
-      TypingAnswerStatus.unanswered => const SizedBox.shrink(),
+    final p = context.palette;
+    final (icon, color, title, subtitle) = switch (status) {
+      TypingAnswerStatus.correct => (Icons.check_circle_outline, p.right, 'Right!', 'That is $countryName.'),
+      TypingAnswerStatus.soClose => (Icons.tips_and_updates_outlined, p.highlight, 'So close!', 'The answer is $countryName.'),
+      _ => (Icons.cancel_outlined, p.wrong, 'Not quite', 'The answer is $countryName.'),
     };
-  }
-
-  Widget _banner({
-    required BuildContext context,
-    required IconData icon,
-    required Color iconColor,
-    required Color bg,
-    required String title,
-    required Color titleColor,
-    String? subtitle,
-    required ThemeData theme,
-  }) {
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: iconColor, size: 22),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: titleColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (subtitle != null) ...[
+    return Semantics(
+      liveRegion: true,
+      child: Panel(
+        borderColor: color,
+        color: Color.lerp(p.surface, color, 0.1),
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: p.body(16, color: color, weight: FontWeight.w700)),
                   const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: isDark
-                          ? AppColors.onBackgroundDark
-                          : AppColors.onBackground,
-                    ),
-                  ),
+                  Text(subtitle, style: p.body(15)),
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

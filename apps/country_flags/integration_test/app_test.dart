@@ -8,6 +8,6 @@ void main() {
   testWidgets('App launches without error', (tester) async {
     app.main();
     await tester.pumpAndSettle();
-    expect(find.text('Country Flags'), findsOneWidget);
+    expect(find.text('Flags of the World'), findsOneWidget);
   });
 }

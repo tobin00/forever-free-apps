@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_app_core/shared_app_core.dart';
 
 import 'models/custom_quiz_config.dart';
+import 'models/quiz_result.dart';
 import 'providers/settings_provider.dart';
 import 'screens/about_screen.dart';
 import 'screens/custom_quiz_config_screen.dart';
 import 'screens/custom_quiz_screen.dart';
+import 'screens/daily_quiz_screen.dart';
+import 'screens/flag_detail_screen.dart';
 import 'screens/flashcard_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/mistakes_quiz_screen.dart';
@@ -17,6 +19,7 @@ import 'screens/reference_list_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/tricky_flags_quiz_screen.dart';
 import 'screens/typing_quiz_screen.dart';
+import 'theme/flags_theme.dart';
 
 /// The app-wide router; tests reset it between cases.
 @visibleForTesting
@@ -28,6 +31,15 @@ final _router = GoRouter(
     GoRoute(
       path: '/',
       builder: (context, state) => const HomeScreen(),
+    ),
+    GoRoute(
+      path: '/daily',
+      builder: (context, state) => const DailyQuizScreen(),
+    ),
+    GoRoute(
+      path: '/flag/:iso',
+      builder: (context, state) =>
+          FlagDetailScreen(isoCode: state.pathParameters['iso'] ?? ''),
     ),
     GoRoute(
       path: '/flashcards',
@@ -63,13 +75,10 @@ final _router = GoRouter(
     ),
     GoRoute(
       path: '/quiz-results',
-      builder: (context, state) {
-        final extra = state.extra as Map<String, dynamic>?;
-        return QuizResultsScreen(
-          rightCount: (extra?['right'] as int?) ?? 0,
-          wrongCount: (extra?['wrong'] as int?) ?? 0,
-        );
-      },
+      builder: (context, state) => QuizResultsScreen(
+        result: state.extra as QuizResult? ??
+            const QuizResult(title: 'Quiz', right: 0, wrong: 0),
+      ),
     ),
     GoRoute(
       path: '/reference',
@@ -92,14 +101,12 @@ class CountryFlagsApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(settingsProvider);
+    final style = ref.watch(appStyleProvider);
 
     return MaterialApp.router(
-      title: 'Forever Free: Flags of the World',
-      // TODO: pick a final background colour — using steel grey temporarily
-      theme: AppTheme.light.copyWith(
-        scaffoldBackgroundColor: const Color(0xFFB0BEC5),
-      ),
-      darkTheme: AppTheme.dark,
+      title: 'Flags of the World',
+      theme: buildFlagsTheme(style, Brightness.light),
+      darkTheme: buildFlagsTheme(style, Brightness.dark),
       themeMode: themeMode,
       routerConfig: _router,
       debugShowCheckedModeBanner: false,

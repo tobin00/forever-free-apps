@@ -9,6 +9,7 @@ import '../models/custom_quiz_config.dart';
 import '../models/mc_quiz_state.dart';
 import '../models/quiz_question.dart';
 import 'mistakes_provider.dart';
+import 'progress_provider.dart';
 
 // ── Custom quiz config ────────────────────────────────────────────────────────
 
@@ -26,7 +27,7 @@ final customQuizConfigProvider =
 
 // ── Shared base notifier ──────────────────────────────────────────────────────
 
-abstract class _MCQuizNotifier extends Notifier<MCQuizState> {
+abstract class MCQuizNotifier extends Notifier<MCQuizState> {
   final _rng = Random();
 
   List<QuizQuestion> buildQuestions();
@@ -61,6 +62,9 @@ abstract class _MCQuizNotifier extends Notifier<MCQuizState> {
     }).toList();
   }
 
+  /// Identifies this round for mastery: a flag counts once per session.
+  final int session = DateTime.now().microsecondsSinceEpoch;
+
   void answer(String isoCode) {
     if (state.isAnswered) return;
     final correctIso = state.currentQuestion.correct.isoCode;
@@ -70,11 +74,26 @@ abstract class _MCQuizNotifier extends Notifier<MCQuizState> {
     } else {
       ref.read(mistakesProvider.notifier).addMistake(correctIso);
     }
+    final points = isRight ? 100 * state.combo : 0;
+    final streak = isRight ? state.streak + 1 : 0;
     state = state.copyWith(
       selectedIsoCode: isoCode,
       rightCount: isRight ? state.rightCount + 1 : state.rightCount,
       wrongCount: isRight ? state.wrongCount : state.wrongCount + 1,
+      streak: streak,
+      bestStreak: streak > state.bestStreak ? streak : state.bestStreak,
+      score: state.score + points,
+      lastPoints: points,
+      misses: isRight ? null : [...state.misses, Miss(correctIso, isoCode)],
     );
+    ref
+        .read(progressProvider.notifier)
+        .record(correctIso, correct: isRight, session: session)
+        .then((mastered) {
+      if (mastered && ref.mounted) {
+        state = state.copyWith(newStamps: [...state.newStamps, correctIso]);
+      }
+    });
   }
 
   void next() {
@@ -82,10 +101,10 @@ abstract class _MCQuizNotifier extends Notifier<MCQuizState> {
     if (nextIndex >= state.questions.length) {
       if (loopForever) {
         final reshuffled = [...state.questions]..shuffle(_rng);
-        state = MCQuizState(
+        state = state.copyWith(
           questions: reshuffled,
-          rightCount: state.rightCount,
-          wrongCount: state.wrongCount,
+          currentIndex: 0,
+          clearSelected: true,
         );
       } else {
         state = state.copyWith(isComplete: true);
@@ -98,7 +117,7 @@ abstract class _MCQuizNotifier extends Notifier<MCQuizState> {
 
 // ── Multiple Choice Quiz ──────────────────────────────────────────────────────
 
-class MultipleChoiceQuizNotifier extends _MCQuizNotifier {
+class MultipleChoiceQuizNotifier extends MCQuizNotifier {
   @override
   List<QuizQuestion> buildQuestions() {
     final pool = [...CountriesData.all]..shuffle(_rng);
@@ -113,7 +132,7 @@ final multipleChoiceQuizProvider =
 
 // ── Mistakes Quiz ─────────────────────────────────────────────────────────────
 
-class MistakesQuizNotifier extends _MCQuizNotifier {
+class MistakesQuizNotifier extends MCQuizNotifier {
   @override
   List<QuizQuestion> buildQuestions() {
     final mistakeIsoCodes = ref.read(mistakesProvider);
@@ -132,7 +151,7 @@ final mistakesQuizProvider =
 
 // ── Tricky Flags Quiz ─────────────────────────────────────────────────────────
 
-class TrickyFlagsQuizNotifier extends _MCQuizNotifier {
+class TrickyFlagsQuizNotifier extends MCQuizNotifier {
   @override
   List<QuizQuestion> buildQuestions() {
     final questions = <QuizQuestion>[];
@@ -176,7 +195,7 @@ final trickyFlagsQuizProvider =
 
 // ── Custom Quiz ───────────────────────────────────────────────────────────────
 
-class CustomQuizNotifier extends _MCQuizNotifier {
+class CustomQuizNotifier extends MCQuizNotifier {
   @override
   bool get loopForever => ref.read(customQuizConfigProvider).loopForever;
 
@@ -200,4 +219,38 @@ class CustomQuizNotifier extends _MCQuizNotifier {
 
 final customQuizProvider = NotifierProvider<CustomQuizNotifier, MCQuizState>(
   CustomQuizNotifier.new,
+);
+
+// ── Daily journey ─────────────────────────────────────────────────────────────
+
+/// How many flags the daily set has.
+const dailyCount = 10;
+
+/// Ten flags picked from the date, so everyone gets the same set each day and
+/// it works offline.
+class DailyQuizNotifier extends MCQuizNotifier {
+  @override
+  List<QuizQuestion> buildQuestions() => dailyQuestions(clock());
+}
+
+/// The daily set for [day]: deterministic, so it is the same all day.
+List<QuizQuestion> dailyQuestions(DateTime day) {
+  final seed = day.year * 10000 + day.month * 100 + day.day;
+  final rng = Random(seed);
+  final pool = [...CountriesData.all]..shuffle(rng);
+  return pool.take(dailyCount).map((correct) {
+    final distractors = [...CountriesData.all]
+      ..remove(correct)
+      ..shuffle(rng);
+    final options = [correct, ...distractors.take(3)]..shuffle(rng);
+    return QuizQuestion(
+      correct: correct,
+      options: options,
+      isFlagToName: rng.nextBool(),
+    );
+  }).toList();
+}
+
+final dailyQuizProvider = NotifierProvider<DailyQuizNotifier, MCQuizState>(
+  DailyQuizNotifier.new,
 );

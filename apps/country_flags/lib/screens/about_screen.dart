@@ -7,7 +7,7 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const AboutPage(
-      appName: 'Forever Free: Flags of the World',
+      appName: 'Flags of the World',
     );
   }
 }

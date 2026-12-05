@@ -1,19 +1,22 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_app_core/shared_app_core.dart';
 
 import '../data/countries.dart';
 import '../models/country.dart';
-import '../widgets/flag_widget.dart';
+import '../providers/progress_provider.dart';
+import '../theme/flags_theme.dart';
+import '../widgets/ui.dart';
 
-class ReferenceListScreen extends StatefulWidget {
+/// Every flag A to Z, searchable; tap one for its story.
+class ReferenceListScreen extends ConsumerStatefulWidget {
   const ReferenceListScreen({super.key});
 
   @override
-  State<ReferenceListScreen> createState() => _ReferenceListScreenState();
+  ConsumerState<ReferenceListScreen> createState() => _ReferenceListScreenState();
 }
 
-class _ReferenceListScreenState extends State<ReferenceListScreen> {
+class _ReferenceListScreenState extends ConsumerState<ReferenceListScreen> {
   final _searchController = TextEditingController();
   String _query = '';
 
@@ -27,151 +30,123 @@ class _ReferenceListScreenState extends State<ReferenceListScreen> {
     final q = _query.toLowerCase().trim();
     final list = q.isEmpty
         ? CountriesData.all
-        : CountriesData.all
-            .where((c) => c.name.toLowerCase().contains(q))
-            .toList();
+        : CountriesData.all.where((c) => c.name.toLowerCase().contains(q)).toList();
     return [...list]..sort((a, b) => a.name.compareTo(b.name));
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final p = context.palette;
+    final progress = ref.watch(progressProvider);
     final filtered = _filtered;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('All Flags'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.info_outlined),
-            tooltip: 'About',
-            onPressed: () => context.push('/about'),
+        title: Text(p.isArcade ? 'ALL FLAGS' : 'All flags'),
+        leading: const BackButton(),
+      ),
+      body: Column(
+        children: [
+          PageWidth(
+            maxWidth: 1000,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: TextField(
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Search countries',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.clear),
+                          tooltip: 'Clear search',
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            ),
+          ),
+          Expanded(
+            child: filtered.isEmpty
+                ? Center(child: Text('No countries match "$_query"', style: p.body(15, color: p.muted)))
+                : LayoutBuilder(builder: (context, c) {
+                    final columns = (c.maxWidth / 330).floor().clamp(1, 3);
+                    return PageWidth(
+                      maxWidth: 1000,
+                      child: GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 10,
+                          mainAxisExtent: 72 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
+                        ),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, i) => _FlagRow(
+                          country: filtered[i],
+                          mastered: progress.isMastered(filtered[i].isoCode),
+                        ),
+                      ),
+                    );
+                  }),
           ),
         ],
       ),
-      body: ContentWidth(
-          child: Column(
-        children: [
-          // ── Search bar ──────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: SearchBar(
-              controller: _searchController,
-              hintText: 'Search countries…',
-              leading: Icon(
-                Icons.search,
-                color: AppColors.onBackgroundSecondary,
-              ),
-              trailing: _query.isNotEmpty
-                  ? [
-                      IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-                    ]
-                  : null,
-              onChanged: (value) => setState(() => _query = value),
-              backgroundColor: WidgetStatePropertyAll(
-                isDark ? AppColors.surfaceDark : AppColors.surface,
-              ),
-              elevation: const WidgetStatePropertyAll(1),
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-
-          // ── Country count ───────────────────────────────────────────────
-          if (_query.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(left: 16, bottom: 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '${filtered.length} result${filtered.length == 1 ? '' : 's'}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            ),
-
-          // ── Flag list ───────────────────────────────────────────────────
-          Expanded(
-            child: filtered.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.search_off,
-                          size: 48,
-                          color: AppColors.onBackgroundSecondary,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'No countries match "$_query"',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.onBackgroundSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) {
-                      final country = filtered[index];
-                      return _FlagListTile(country: country);
-                    },
-                  ),
-          ),
-        ],
-      )),
     );
   }
 }
 
-class _FlagListTile extends StatelessWidget {
+class _FlagRow extends StatelessWidget {
   final Country country;
-  const _FlagListTile({required this.country});
+  final bool mastered;
+  const _FlagRow({required this.country, required this.mastered});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Row(
-        children: [
-          FlagWidget(
-            isoCode: country.isoCode,
-            height: 40,
-            width: 60,
-            borderRadius: 4,
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  country.name,
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(fontWeight: FontWeight.w500),
-                ),
-                Text(
-                  country.region,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
+    final p = context.palette;
+    final radius = BorderRadius.circular(p.radius);
+    return Semantics(
+      button: true,
+      label: '${country.name}${mastered ? ', stamped in your passport' : ''}',
+      child: ExcludeSemantics(
+        child: Material(
+          color: p.surface,
+          shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: p.line, width: 1.5)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push('/flag/${country.isoCode}'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  FramedFlag(isoCode: country.isoCode, width: 54),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(country.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: p.body(15, weight: FontWeight.w600, height: 1.25)),
+                        Text(country.region, style: p.body(12, color: p.muted)),
+                      ],
+                    ),
+                  ),
+                  if (mastered) Icon(Icons.verified_outlined, color: p.regionColor(country.region)),
+                  Icon(Icons.chevron_right, color: p.muted),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/countries.dart';
 import '../models/country.dart';
 import 'mistakes_provider.dart';
+import 'progress_provider.dart';
 
 enum TypingAnswerStatus { unanswered, correct, soClose, wrong }
 
@@ -15,6 +16,11 @@ class TypingQuizState {
   final int rightCount;
   final int wrongCount;
   final bool isComplete;
+  final int streak;
+  final int bestStreak;
+
+  /// Wrong answers: the right country's ISO code and what was typed.
+  final List<(String, String)> misses;
 
   const TypingQuizState({
     required this.countries,
@@ -23,6 +29,9 @@ class TypingQuizState {
     this.rightCount = 0,
     this.wrongCount = 0,
     this.isComplete = false,
+    this.streak = 0,
+    this.bestStreak = 0,
+    this.misses = const [],
   });
 
   Country get currentCountry => countries[currentIndex];
@@ -35,6 +44,9 @@ class TypingQuizState {
     int? rightCount,
     int? wrongCount,
     bool? isComplete,
+    int? streak,
+    int? bestStreak,
+    List<(String, String)>? misses,
   }) {
     return TypingQuizState(
       countries: countries,
@@ -43,11 +55,17 @@ class TypingQuizState {
       rightCount: rightCount ?? this.rightCount,
       wrongCount: wrongCount ?? this.wrongCount,
       isComplete: isComplete ?? this.isComplete,
+      streak: streak ?? this.streak,
+      bestStreak: bestStreak ?? this.bestStreak,
+      misses: misses ?? this.misses,
     );
   }
 }
 
 class TypingQuizNotifier extends Notifier<TypingQuizState> {
+  /// Identifies this round for mastery: a flag counts once per session.
+  final int session = DateTime.now().microsecondsSinceEpoch;
+
   @override
   TypingQuizState build() {
     final shuffled = [...CountriesData.all]..shuffle(Random());
@@ -73,8 +91,15 @@ class TypingQuizNotifier extends Notifier<TypingQuizState> {
     } else {
       ref.read(mistakesProvider.notifier).addMistake(iso);
     }
+    ref.read(progressProvider.notifier).record(iso,
+        correct: status == TypingAnswerStatus.correct, session: session);
 
+    final right = status == TypingAnswerStatus.correct;
+    final streak = right ? state.streak + 1 : 0;
     state = state.copyWith(
+      streak: streak,
+      bestStreak: streak > state.bestStreak ? streak : state.bestStreak,
+      misses: right ? null : [...state.misses, (iso, input.trim())],
       status: status,
       rightCount: status == TypingAnswerStatus.correct
           ? state.rightCount + 1

@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_app_core/shared_app_core.dart';
 
 import '../data/countries.dart';
 import '../models/custom_quiz_config.dart';
 import '../providers/multiple_choice_quiz_provider.dart';
+import '../theme/flags_theme.dart';
+import '../widgets/ui.dart';
 
 class CustomQuizConfigScreen extends ConsumerStatefulWidget {
   const CustomQuizConfigScreen({super.key});
@@ -35,164 +36,116 @@ class _CustomQuizConfigScreenState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final p = context.palette;
 
     // Effective pool size for showing question count options
     final poolSize = _config.region != null
         ? CountriesData.byRegion(_config.region!).length
         : CountriesData.all.length;
 
+    Widget chips<T>(List<(T, String)> options, T selected, void Function(T) onSelect) => Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (value, label) in options)
+              ChoiceChip(
+                label: Text(label),
+                selected: value == selected,
+                onSelected: (_) => setState(() => onSelect(value)),
+                selectedColor: p.primary,
+                backgroundColor: p.surface,
+                side: BorderSide(color: value == selected ? p.primary : p.line, width: 1.5),
+                labelStyle: p.body(14,
+                    color: value == selected ? p.onPrimary : p.ink, weight: FontWeight.w600),
+                checkmarkColor: p.onPrimary,
+              ),
+          ],
+        );
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Custom Quiz')),
-      body: ContentWidth(
-          child: ListView(
-        padding: const EdgeInsets.all(20),
+      appBar: AppBar(
+        title: Text(p.isArcade ? 'CUSTOM QUIZ' : 'Custom quiz'),
+        leading: const BackButton(),
+      ),
+      body: Column(
         children: [
-          // ── Loop Forever ────────────────────────────────────────────────
-          _SectionCard(
-            title: 'Loop Forever',
-            child: SwitchListTile.adaptive(
-              value: _config.loopForever,
-              onChanged: (v) =>
-                  setState(() => _config = _config.copyWith(loopForever: v)),
-              title: const Text('Never-ending quiz'),
-              subtitle:
-                  const Text('Reshuffles after each round — use X to stop'),
-              activeThumbColor:
-                  isDark ? AppColors.primaryDark : AppColors.primary,
-              activeTrackColor:
-                  (isDark ? AppColors.primaryDark : AppColors.primary)
-                      .withValues(alpha: 0.4),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // ── Quiz Direction ───────────────────────────────────────────────
-          _SectionCard(
-            title: 'Quiz Direction',
-            child: SegmentedButton<QuizDirection>(
-              segments: const [
-                ButtonSegment(
-                  value: QuizDirection.flagToName,
-                  icon: Icon(Icons.flag_outlined, size: 18),
-                  label: Text('Flag→Name'),
-                ),
-                ButtonSegment(
-                  value: QuizDirection.nameToFlag,
-                  icon: Icon(Icons.abc, size: 18),
-                  label: Text('Name→Flag'),
-                ),
-                ButtonSegment(
-                  value: QuizDirection.random,
-                  icon: Icon(Icons.shuffle, size: 18),
-                  label: Text('Mixed'),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              children: [
+                PageWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _SectionCard(
+                        title: 'Region',
+                        child: chips<String?>(
+                          [
+                            (null, 'All regions (${CountriesData.all.length})'),
+                            for (final r in _regions) (r, '$r (${CountriesData.byRegion(r).length})'),
+                          ],
+                          _config.region,
+                          (r) => _config = _config.copyWith(region: r, clearRegion: r == null),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _SectionCard(
+                        title: 'How many flags',
+                        child: chips<int?>(
+                          [
+                            for (final n in [10, 20, 50, 100])
+                              if (n < poolSize) (n, '$n'),
+                            (null, 'All ($poolSize)'),
+                          ],
+                          _config.countryCount,
+                          (n) => _config = _config.copyWith(countryCount: n, clearCountryCount: n == null),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _SectionCard(
+                        title: 'Quiz style',
+                        child: chips<QuizDirection>(
+                          const [
+                            (QuizDirection.flagToName, 'Flag to name'),
+                            (QuizDirection.nameToFlag, 'Name to flag'),
+                            (QuizDirection.random, 'Mixed'),
+                          ],
+                          _config.direction,
+                          (d) => _config = _config.copyWith(direction: d),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _SectionCard(
+                        title: 'Keep going',
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: SwitchListTile.adaptive(
+                            value: _config.loopForever,
+                            onChanged: (v) => setState(() => _config = _config.copyWith(loopForever: v)),
+                            title: Text('Never-ending quiz', style: p.body(15, weight: FontWeight.w600)),
+                            subtitle: Text('Reshuffles after each round. Use X to stop.',
+                                style: p.body(13, color: p.muted)),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
-              selected: {_config.direction},
-              onSelectionChanged: (s) => setState(
-                  () => _config = _config.copyWith(direction: s.first)),
-              style: SegmentedButton.styleFrom(
-                selectedBackgroundColor:
-                    isDark ? AppColors.primaryDark : AppColors.primary,
-                selectedForegroundColor: Colors.white,
+            ),
+          ),
+          PageWidth(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: BigButton(label: 'Start quiz', onPressed: _startQuiz),
               ),
             ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // ── Question Count ───────────────────────────────────────────────
-          _SectionCard(
-            title: 'Number of Questions',
-            child: Wrap(
-              spacing: 8,
-              children: [20, 50, 100, null].map((count) {
-                // Clamp label: show "All (N)" for null
-                final label = count == null ? 'All ($poolSize)' : '$count';
-                final effectiveCount = count;
-                final selected = _config.countryCount == effectiveCount;
-                return FilterChip(
-                  label: Text(label),
-                  selected: selected,
-                  onSelected: (_) => setState(() => _config = _config.copyWith(
-                        countryCount: effectiveCount,
-                        clearCountryCount: effectiveCount == null,
-                      )),
-                  selectedColor:
-                      (isDark ? AppColors.primaryDark : AppColors.primary)
-                          .withValues(alpha: 0.15),
-                  checkmarkColor:
-                      isDark ? AppColors.primaryDark : AppColors.primary,
-                  labelStyle: TextStyle(
-                    color: selected
-                        ? (isDark ? AppColors.primaryDark : AppColors.primary)
-                        : null,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                  ),
-                  showCheckmark: true,
-                );
-              }).toList(),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // ── Region Filter ─────────────────────────────────────────────────
-          _SectionCard(
-            title: 'Region',
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [null, ..._regions].map((region) {
-                final count = region == null
-                    ? CountriesData.all.length
-                    : CountriesData.byRegion(region).length;
-                final label = region ?? 'All Regions';
-                final selected = _config.region == region;
-                return FilterChip(
-                  label: Text('$label ($count)'),
-                  selected: selected,
-                  onSelected: (_) => setState(() => _config = _config.copyWith(
-                        region: region,
-                        clearRegion: region == null,
-                      )),
-                  selectedColor:
-                      (isDark ? AppColors.primaryDark : AppColors.primary)
-                          .withValues(alpha: 0.15),
-                  checkmarkColor:
-                      isDark ? AppColors.primaryDark : AppColors.primary,
-                  labelStyle: TextStyle(
-                    color: selected
-                        ? (isDark ? AppColors.primaryDark : AppColors.primary)
-                        : null,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                  ),
-                  showCheckmark: true,
-                );
-              }).toList(),
-            ),
-          ),
-
-          const SizedBox(height: 32),
-
-          // ── Start button ──────────────────────────────────────────────────
-          FilledButton(
-            onPressed: _startQuiz,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(26),
-              ),
-              backgroundColor:
-                  isDark ? AppColors.primaryDark : AppColors.primary,
-            ),
-            child: const Text('Start Quiz'),
           ),
         ],
-      )),
+      ),
     );
   }
 
@@ -213,34 +166,13 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
+    final p = context.palette;
+    return Panel(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: isDark ? Border.all(color: AppColors.dividerDark) : null,
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: AppColors.onBackgroundSecondary,
-              letterSpacing: 0.5,
-            ),
-          ),
+          Semantics(header: true, child: Text(title.toUpperCase(), style: p.eyebrow())),
           const SizedBox(height: 12),
           child,
         ],
