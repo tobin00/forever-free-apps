@@ -18,4 +18,5 @@ class VoiceQuizSettingsNotifier extends Notifier<bool> {
 }
 
 final voiceQuizEnabledProvider =
-    NotifierProvider<VoiceQuizSettingsNotifier, bool>(VoiceQuizSettingsNotifier.new);
+    NotifierProvider<VoiceQuizSettingsNotifier, bool>(
+        VoiceQuizSettingsNotifier.new);

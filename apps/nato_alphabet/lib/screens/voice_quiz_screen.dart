@@ -1,15 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_app_core/shared_app_core.dart';
+import 'package:go_router/go_router.dart';
 
+import '../app.dart';
+import '../data/nato_alphabet.dart';
+import '../models/round_result.dart';
+import '../providers/audio_provider.dart';
+import '../providers/progress_provider.dart';
 import '../providers/voice_quiz_provider.dart';
 import '../providers/voice_quiz_settings_provider.dart';
-import '../widgets/quiz_letter_display.dart';
+import '../theme/notes_theme.dart';
+import '../widgets/ui.dart';
 
 // ---------------------------------------------------------------------------
-// Entry point — gates on whether voice quiz is enabled.
-// Splits into two separate ConsumerWidgets so voiceQuizProvider is only
-// watched (and thus initialised) after the user has opted in.
+// Entry point — gates on whether voice quiz is enabled. The quiz content is a
+// separate widget so voiceQuizProvider (and the microphone) is only started
+// after the user has opted in.
 // ---------------------------------------------------------------------------
 
 class VoiceQuizScreen extends ConsumerWidget {
@@ -18,18 +24,30 @@ class VoiceQuizScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final enabled = ref.watch(voiceQuizEnabledProvider);
-    if (!enabled) {
-      return _EnablePromptView(
-        onEnable: () => ref.read(voiceQuizEnabledProvider.notifier).setEnabled(true),
-      );
-    }
-    return const _VoiceQuizContent();
+    return Scaffold(
+      body: SafeArea(
+        child: enabled
+            ? const _VoiceQuizContent()
+            : Column(
+                children: [
+                  ScreenTopBar(
+                    onClose: () => leaveScreen(context),
+                    middle: Text('Say it out loud',
+                        style: context.palette.display(20)),
+                  ),
+                  Expanded(
+                    child: _EnablePromptView(
+                      onEnable: () => ref
+                          .read(voiceQuizEnabledProvider.notifier)
+                          .setEnabled(true),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
   }
 }
-
-// ---------------------------------------------------------------------------
-// Enable prompt — shown when the feature is off.
-// ---------------------------------------------------------------------------
 
 class _EnablePromptView extends StatelessWidget {
   final VoidCallback onEnable;
@@ -38,114 +56,157 @@ class _EnablePromptView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final p = context.palette;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.mic_outlined,
-              size: 72,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Voice Quiz',
-              style: theme.textTheme.headlineMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Speak the NATO word for each letter and the app will check your answer.\n\nThis feature uses your microphone.',
-              style: theme.textTheme.bodyLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 40),
-            PrimaryButton(
-              label: 'Enable Voice Quiz',
-              onPressed: onEnable,
-              fullWidth: true,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'You can turn this off in Settings at any time.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+        child: PageWidth(
+          maxWidth: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                      color: p.tint(p.primary), shape: BoxShape.circle),
+                  child: Icon(Icons.mic_none, size: 52, color: p.primary),
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              const SizedBox(height: 20),
+              Semantics(
+                header: true,
+                child: Text('Say it out loud',
+                    textAlign: TextAlign.center, style: p.display(30)),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'You see a letter, you say its code word, and the app checks what it heard. '
+                'This uses your microphone. Nothing is recorded or kept.',
+                textAlign: TextAlign.center,
+                style: p.body(16, color: p.muted),
+              ),
+              const SizedBox(height: 28),
+              BigButton(label: 'Turn on voice quiz', onPressed: onEnable),
+              const SizedBox(height: 12),
+              Text(
+                'You can turn it off in Settings at any time.',
+                textAlign: TextAlign.center,
+                style: p.body(13, color: p.muted),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
-// ---------------------------------------------------------------------------
-// Active quiz content — only mounted when enabled.
-// ---------------------------------------------------------------------------
 
 class _VoiceQuizContent extends ConsumerWidget {
   const _VoiceQuizContent();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
     final state = ref.watch(voiceQuizProvider);
     final notifier = ref.read(voiceQuizProvider.notifier);
 
-    if (state.status == VoiceQuizStatus.permissionDenied) {
-      return const _PermissionDeniedView();
+    void close() {
+      notifier.cancelListening();
+      leaveScreen(context);
     }
 
-    if (state.isComplete) {
-      return _CompletionView(onRestart: notifier.restart);
+    void next() {
+      notifier.next();
+      final s = ref.read(voiceQuizProvider);
+      if (!s.isComplete) return;
+      final previousBest = s.results.isEmpty
+          ? 0
+          : ref
+              .read(progressProvider.notifier)
+              .recordScore('voice', s.rightCount);
+      context.pushReplacement(
+        '/results',
+        extra: RoundResult(
+          kind: 'voice',
+          right: s.rightCount,
+          answered: s.results.length,
+          misses: s.misses,
+          newlyKnown: s.newlyKnown,
+          previousBest: previousBest,
+        ),
+      );
     }
 
-    return _QuizView(state: state, notifier: notifier);
+    final showProgress =
+        !state.isComplete && state.status != VoiceQuizStatus.permissionDenied;
+    return PopScope(
+      // The system back button also stops the microphone.
+      onPopInvokedWithResult: (_, __) => notifier.cancelListening(),
+      child: Column(
+        children: [
+          ScreenTopBar(
+            onClose: close,
+            closeLabel: 'Quit to home',
+            middle: showProgress
+                ? CountProgress(current: state.progress, total: state.total)
+                : Text('Say it out loud', style: p.display(20)),
+          ),
+          Expanded(
+            child: switch (state) {
+              _ when state.status == VoiceQuizStatus.permissionDenied =>
+                const _PermissionDeniedView(),
+              _ when state.isComplete =>
+                _CompletionView(onRestart: notifier.restart),
+              _ => _QuizView(state: state, onNext: next),
+            },
+          ),
+        ],
+      ),
+    );
   }
 }
-
-// ---------------------------------------------------------------------------
-// Permission denied view.
-// ---------------------------------------------------------------------------
 
 class _PermissionDeniedView extends StatelessWidget {
   const _PermissionDeniedView();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final p = context.palette;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.mic_off_outlined, size: 64, color: theme.colorScheme.error),
-            const SizedBox(height: 24),
-            Text(
-              'Microphone access denied',
-              style: theme.textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Please grant microphone and speech recognition access in your device Settings, then come back.',
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ],
+        child: PageWidth(
+          maxWidth: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.mic_off_outlined, size: 64, color: p.wrong),
+              const SizedBox(height: 20),
+              Text('The microphone is off',
+                  style: p.display(24), textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Text(
+                'To use the voice quiz, allow microphone and speech recognition access for '
+                '$appName in your phone’s Settings, then come back. Or practise with the '
+                'flashcards instead.',
+                style: p.body(15),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              BigButton(
+                  label: 'Try the flashcards',
+                  outlined: true,
+                  onPressed: () => context.pushReplacement('/letter-quiz')),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
-// ---------------------------------------------------------------------------
-// Completion view.
-// ---------------------------------------------------------------------------
 
 class _CompletionView extends StatelessWidget {
   final VoidCallback onRestart;
@@ -154,315 +215,309 @@ class _CompletionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final p = context.palette;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.check_circle_outline, size: 72, color: theme.colorScheme.primary),
-            const SizedBox(height: 24),
-            Text(
-              'Done!',
-              style: theme.textTheme.displayMedium?.copyWith(fontSize: 48),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              "You've said all 26 NATO words!",
-              style: theme.textTheme.bodyLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 40),
-            PrimaryButton(label: 'Go Again', onPressed: onRestart, fullWidth: true),
-          ],
+        child: PageWidth(
+          maxWidth: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Icon(Icons.check_circle_outline, size: 72, color: p.primary),
+              const SizedBox(height: 16),
+              Text('Done!', textAlign: TextAlign.center, style: p.display(44)),
+              const SizedBox(height: 8),
+              Text("You've said all 26 code words.",
+                  textAlign: TextAlign.center,
+                  style: p.body(16, color: p.muted)),
+              const SizedBox(height: 32),
+              BigButton(label: 'Go again', onPressed: onRestart),
+              const SizedBox(height: 10),
+              BigButton(
+                  label: 'Home',
+                  outlined: true,
+                  onPressed: () => leaveScreen(context)),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// ---------------------------------------------------------------------------
-// Main quiz view.
-// ---------------------------------------------------------------------------
-
-class _QuizView extends StatelessWidget {
+class _QuizView extends ConsumerWidget {
   final VoiceQuizState state;
-  final VoiceQuizNotifier notifier;
+  final VoidCallback onNext;
 
-  const _QuizView({required this.state, required this.notifier});
+  const _QuizView({required this.state, required this.onNext});
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isRevealState = state.status == VoiceQuizStatus.correct ||
-        state.status == VoiceQuizStatus.incorrect;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final notifier = ref.read(voiceQuizProvider.notifier);
+    final letter = state.currentLetter!;
+    final word = state.currentNatoWord ?? '';
+    final status = state.status;
+    final answered = status == VoiceQuizStatus.correct ||
+        status == VoiceQuizStatus.incorrect;
+    final entry = NatoData.entries.firstWhere((e) => e.letter == letter);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: Column(
-        children: [
-          // Progress indicator
-          Semantics(
-            label: 'Progress: ${state.progress} of ${state.total} letters',
-            child: Text(
-              '${state.progress} of ${state.total}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: state.progress / state.total,
-            backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.12),
-            valueColor: AlwaysStoppedAnimation(theme.colorScheme.primary),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          const SizedBox(height: 40),
-
-          // Letter + word display
-          Expanded(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  QuizLetterDisplay(
-                    letter: state.currentLetter!,
-                    natoWord: state.currentNatoWord,
-                    isRevealed: isRevealState,
+    final hero = PopShake(
+      trigger: answered ? '$letter$status' : null,
+      shake: status == VoiceQuizStatus.incorrect,
+      child: Telegram(
+        child: Stack(
+          children: [
+            Align(
+                alignment: Alignment.topLeft,
+                child: RubberStamp('CARD ${state.progress}')),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        label: 'Letter $letter',
+                        excludeSemantics: true,
+                        child: Text(letter,
+                            style: p
+                                .display(150, color: p.primary)
+                                .copyWith(height: 1)),
+                      ),
+                      const SizedBox(height: 6),
+                      if (answered) ...[
+                        Text(word, style: p.display(40)),
+                        Text(entry.pronunciation,
+                            style: p.tape(18, color: p.muted)),
+                      ] else
+                        Text('Say the code word for $letter',
+                            style: p.body(16, color: p.muted)),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  _FeedbackArea(state: state),
-                ],
+                ),
               ),
             ),
-          ),
-
-          // Action buttons
-          _ActionArea(state: state, notifier: notifier),
-          const SizedBox(height: 16),
-
-          // Restart link
-          TextButton(
-            onPressed: notifier.restart,
-            child: Text('Restart', style: theme.textTheme.bodySmall),
-          ),
-          const SizedBox(height: 8),
-        ],
+          ],
+        ),
       ),
+    );
+
+    final Widget middle = switch (status) {
+      VoiceQuizStatus.correct => FeedbackBanner(
+          key: const ValueKey('right'),
+          right: true,
+          title: 'Copy that!',
+          message: 'We heard “${state.heardWord ?? word}”.',
+        ),
+      VoiceQuizStatus.incorrect => FeedbackBanner(
+          key: const ValueKey('wrong'),
+          right: false,
+          title: 'Say again',
+          message:
+              'We heard “${state.heardWord ?? '?'}”. The code word for $letter is $word.',
+        ),
+      VoiceQuizStatus.noSpeech => FeedbackBanner(
+          key: const ValueKey('none'),
+          right: false,
+          icon: Icons.hearing_disabled_outlined,
+          colorOverride: p.muted,
+          title: "Didn't catch that",
+          message: 'Try again, a little closer to the phone.',
+        ),
+      VoiceQuizStatus.listening => Semantics(
+          key: const ValueKey('listening'),
+          liveRegion: true,
+          child: Text(
+            'Listening…',
+            textAlign: TextAlign.center,
+            style: p.body(18, color: p.primary, weight: FontWeight.w700),
+          ),
+        ),
+      _ => const SizedBox.shrink(key: ValueKey('idle')),
+    };
+
+    final Widget buttons;
+    if (answered) {
+      buttons = Row(
+        children: [
+          Expanded(
+            child: BigButton(
+              label: 'Hear it',
+              outlined: true,
+              icon: Icons.volume_up_outlined,
+              onPressed: () => ref.read(audioProvider.notifier).toggle(word),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: BigButton(
+              label: 'Next',
+              icon: Icons.arrow_forward,
+              iconAfter: true,
+              semanticLabel: 'Next letter',
+              onPressed: onNext,
+            ),
+          ),
+        ],
+      );
+    } else if (status == VoiceQuizStatus.initializing) {
+      buttons = const Center(
+        child: SizedBox(
+            width: 56,
+            height: 56,
+            child: Padding(
+                padding: EdgeInsets.all(14),
+                child: CircularProgressIndicator(strokeWidth: 3))),
+      );
+    } else {
+      buttons = _MicButton(
+        listening: status == VoiceQuizStatus.listening,
+        retry: status == VoiceQuizStatus.noSpeech,
+        onTap: status == VoiceQuizStatus.listening
+            ? notifier.cancelListening
+            : notifier.startListening,
+      );
+    }
+
+    return Stack(
+      children: [
+        QuizLayout(
+          hero: hero,
+          middle: middle,
+          buttons: buttons,
+          footer: TextButton.icon(
+            onPressed: notifier.restart,
+            icon: const Icon(Icons.restart_alt, size: 20),
+            label: const Text('Restart round'),
+          ),
+        ),
+        if (status == VoiceQuizStatus.correct)
+          Positioned.fill(child: Celebration(key: ValueKey('c$letter'))),
+      ],
     );
   }
 }
 
-// ---------------------------------------------------------------------------
-// Feedback area — correct / incorrect / no-speech messaging.
-// ---------------------------------------------------------------------------
+/// The big round microphone button. While listening it pulses, and a second
+/// tap stops listening.
+class _MicButton extends StatefulWidget {
+  final bool listening;
+  final bool retry;
+  final VoidCallback onTap;
 
-class _FeedbackArea extends StatelessWidget {
-  final VoiceQuizState state;
+  const _MicButton(
+      {required this.listening, required this.retry, required this.onTap});
 
-  const _FeedbackArea({required this.state});
+  @override
+  State<_MicButton> createState() => _MicButtonState();
+}
+
+class _MicButtonState extends State<_MicButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1300),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_MicButton old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    if (widget.listening && !MediaQuery.of(context).disableAnimations) {
+      if (!_pulse.isAnimating) _pulse.repeat();
+    } else {
+      _pulse.stop();
+      _pulse.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    // Fixed height to prevent layout shift when status changes.
-    return SizedBox(
-      height: 64,
-      child: switch (state.status) {
-        VoiceQuizStatus.correct => Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 28),
-              const SizedBox(width: 8),
-              Semantics(
-                label: 'Correct',
-                child: Text(
-                  'Correct!',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        VoiceQuizStatus.incorrect => Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+    final p = context.palette;
+    final label = widget.listening
+        ? 'Stop listening'
+        : (widget.retry ? 'Try again' : 'Tap to speak');
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 96,
+              height: 96,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  Icon(Icons.cancel, color: theme.colorScheme.error, size: 22),
-                  const SizedBox(width: 6),
-                  Semantics(
-                    label: 'You said ${state.heardWord ?? "unknown"}',
-                    child: Text(
-                      'You said: "${state.heardWord ?? "?"}"',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.error,
+                  AnimatedBuilder(
+                    animation: _pulse,
+                    builder: (context, _) => _pulse.value == 0
+                        ? const SizedBox.shrink()
+                        : Transform.scale(
+                            scale: 1 + _pulse.value * 0.45,
+                            child: Container(
+                              width: 88,
+                              height: 88,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: p.primary
+                                        .withValues(alpha: 1 - _pulse.value),
+                                    width: 4),
+                              ),
+                            ),
+                          ),
+                  ),
+                  Material(
+                    color: widget.listening ? p.accent : p.primary,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: widget.onTap,
+                      child: SizedBox(
+                        width: 88,
+                        height: 88,
+                        child: Icon(
+                          widget.listening ? Icons.stop_rounded : Icons.mic,
+                          size: 40,
+                          color: widget.listening ? p.onAccent : p.onPrimary,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Correct: ${state.currentNatoWord ?? ""}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-            ],
-          ),
-        VoiceQuizStatus.noSpeech => Semantics(
-            label: "Didn't catch that, try again",
-            child: Text(
-              "Didn't catch that",
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
             ),
-          ),
-        VoiceQuizStatus.listening => Semantics(
-            label: 'Listening',
-            child: Text(
-              'Listening…',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
-          ),
-        _ => const SizedBox.shrink(),
-      },
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Action area — mic button, cancel, or next button.
-// ---------------------------------------------------------------------------
-
-class _ActionArea extends StatelessWidget {
-  final VoiceQuizState state;
-  final VoiceQuizNotifier notifier;
-
-  const _ActionArea({required this.state, required this.notifier});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return switch (state.status) {
-      VoiceQuizStatus.listening => _CancelButton(onCancel: notifier.cancelListening),
-      VoiceQuizStatus.correct || VoiceQuizStatus.incorrect => Semantics(
-          label: 'Next letter',
-          child: PrimaryButton(label: 'Next', onPressed: notifier.next, fullWidth: true),
-        ),
-      VoiceQuizStatus.initializing => Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-        ),
-      _ => _MicButton(
-          onTap: notifier.startListening,
-          isRetry: state.status == VoiceQuizStatus.noSpeech,
-        ),
-    };
-  }
-}
-
-class _MicButton extends StatelessWidget {
-  final VoidCallback onTap;
-  final bool isRetry;
-
-  const _MicButton({required this.onTap, required this.isRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final label = isRetry ? 'Try Again' : 'Tap to Speak';
-
-    return Semantics(
-      label: label,
-      button: true,
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Material(
-              color: theme.colorScheme.primaryContainer,
-              shape: const CircleBorder(),
-              child: InkWell(
-                onTap: onTap,
-                customBorder: const CircleBorder(),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Icon(
-                    Icons.mic,
-                    size: 40,
-                    color: theme.colorScheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
+            const SizedBox(height: 6),
+            Text(label,
+                style: p.body(15, weight: FontWeight.w700, color: p.primary)),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _CancelButton extends StatelessWidget {
-  final VoidCallback onCancel;
-
-  const _CancelButton({required this.onCancel});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: theme.colorScheme.surfaceContainerHighest,
-          shape: const CircleBorder(),
-          child: InkWell(
-            onTap: onCancel,
-            customBorder: const CircleBorder(),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Icon(
-                Icons.mic,
-                size: 40,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextButton(
-          onPressed: onCancel,
-          child: const Text('Cancel'),
-        ),
-      ],
     );
   }
 }

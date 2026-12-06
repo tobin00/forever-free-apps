@@ -1,245 +1,163 @@
-# Requirements — NATO Alphabet Trainer
+# Requirements — Say the Alphabet
+
+Formerly "NATO Alphabet Trainer". Renamed and redesigned in December 2026 (the
+Field Notes look). The bundle id `com.foreverfree.natoalphabet` and the
+package name are unchanged, so store listings and installs carry over.
 
 ---
 
 ## App Summary
 
-**One-line description:** A free, ad-free app to learn and practice the NATO phonetic alphabet.
+**One-line description:** A free, ad-free app to learn and practise the NATO
+phonetic alphabet, offline.
 
-**Target user:** Anyone who needs to spell things clearly over the phone — customer service, military, aviation, ham radio, or just curious learners.
+**Target user:** Anyone who needs to spell things clearly over the phone or
+radio: customer service, aviation, ham radio, the military, or curious
+learners.
 
-**Core value:** Learn the NATO alphabet quickly through reference and self-quizzing, without ads or distractions.
+**Core value:** Learn the code words quickly with flashcards, real words and
+your own voice, and see your progress, without ads, accounts or network use.
+
+**Look:** "Field Notes", a radio operator's logbook on warm paper. Fraunces for
+headings, Inter for interface text, Courier Prime for code words and
+pronunciations. Shares its paper, ink, teal and terracotta with Flags of the
+World. Light and dark themes.
 
 ---
 
 ## User Stories
 
-### US-1: View the NATO Alphabet Reference
-**As a** learner, **I want to** see all 26 letters with their NATO words **so that** I can study and memorize them.
+### US-1: Home
+**As a** learner, **I want** one place that shows how I'm doing and where to go
+next.
 
-**Acceptance criteria:**
-- All 26 letters are displayed (A-Z)
-- Each letter shows its NATO word (A = Alpha, B = Bravo, etc.)
-- The list is scrollable
-- Letters are large and easy to read
-- Works in both portrait and landscape orientation
+- Shows the day streak with a seven-day strip, the letters I know (26 tiles),
+  today's word, and the four modes: Flashcards, Spell a word, Say it out loud,
+  Learn A to Z.
+- Settings and About are one tap away in the header.
+- Every other screen opens on top of Home; back returns to Home, and quiz
+  progress is kept when I come back.
 
-**Priority:** Must-have
+### US-2: Learn A to Z (reference)
+- All 26 letters with the ICAO code word (Alfa, Juliett) and its
+  pronunciation, with the stressed syllable in capitals (AL-fah).
+- A play button on each row speaks the word.
+- Letters I know are marked "Known".
+- One to three columns, depending on width.
 
----
+### US-3: Flashcards
+- One letter at a time, in a shuffled order with no repeats in a round of 26.
+- "Reveal" and "Next" are always visible; "N of 26" shows progress.
+- After a reveal, an optional "Knew it" / "Not yet" self-check, with feedback.
+- The last card opens Results. "Restart round" is always available.
 
-### US-2: Take a Letter Flashcard Quiz
-**As a** learner, **I want to** be shown random letters one at a time **so that** I can test whether I know the NATO word.
+### US-4: Spell a word
+- A common English word (1,707 words, no duplicates). The learner says the
+  code words aloud, then taps "Show me".
+- The spelling slides in line by line (letter, code word, pronunciation).
+- Optional "Got it all" / "Missed some". "Got it all" counts each letter.
+- "Hear the spelling" plays the code words in order.
+- **Today's word** on Home is the same for everyone on a given day, chosen on
+  the phone. Spelling it marks it done for the day.
 
-**Acceptance criteria:**
-- A single random letter is displayed prominently on screen
-- Both "Reveal" and "Next" buttons are always visible simultaneously
-- User can tap "Reveal" to check — NATO word appears below the letter
-- User can tap "Next" at any time (before or after revealing) to advance
-- Letters should not repeat until all 26 have been shown (full cycle)
-- User can see progress (e.g., "14 of 26")
-- User can restart the quiz at any time
+### US-5: Say it out loud (voice quiz)
+- Off until the learner turns it on (here or in Settings).
+- Tap the microphone and say the code word; the app accepts common spellings
+  ("alpha", "whisky", "x ray") and extra words around it.
+- Feedback: "Copy that!", "Say again" (with what was heard), "Didn't catch
+  that". Microphone listening stops when leaving the screen.
+- If microphone permission is refused, the screen explains how to allow it and
+  offers the flashcards instead.
 
-**Priority:** Must-have
+### US-6: Results
+- A score ring and a headline ("Loud and clear.", "Coming through.", "Static on
+  the line."), the day streak, new letters known and the total known.
+- "Newly known" letters and "Practise these next".
+- A share card (a logbook entry) made on the phone and shared as an image;
+  nothing is uploaded.
+- "Go again" and "Back to home".
 
----
+### US-7: Progress
+- A letter becomes **known** after 3 right answers in a row, each in a
+  different round. Once known it stays known.
+- The **day streak** counts days in a row with at least one answer.
+- Best scores per kind of round.
+- Everything is kept on the phone only (shared preferences). Settings has
+  "Start over" to wipe it.
 
-### US-3: Take a Word Spelling Quiz
-**As a** learner, **I want to** see a random English word and spell it using NATO alphabet names **so that** I can practice in a realistic scenario.
+### US-8: Settings and About
+- Settings: light, dark or automatic theme; voice quiz on or off; Start over.
+- About: the shared Forever Free About page (no donation link on iOS).
 
-**Acceptance criteria:**
-- A random word from the 1000 most common English words is shown
-- User attempts to say the NATO letters out loud (honor system)
-- Both "Show Me" and "Next" buttons are always visible simultaneously
-- User can tap "Show Me" to reveal the answer
-- Reveal animation: letters appear vertically, one by one, with a smooth staggered animation
-- Each line shows the letter and its NATO word (e.g., "H — Hotel")
-- User can tap "Next" at any time (before or after revealing) to get a new word
-- Tapping "Next" clears any revealed answer and shows a fresh word
+### US-9: Offline
+- Works fully in airplane mode. No network calls; fonts are bundled.
 
-**Priority:** Must-have
-
----
-
-### US-4: View the About Page
-**As a** user, **I want to** learn about the app and its creator **so that** I understand the mission and can support it.
-
-**Acceptance criteria:**
-- Accessible from every screen (info icon in top app bar)
-- Shows shared mission statement, donation link, and app version
-- Donation link opens in external browser
-- Brief, friendly, human tone
-
-**Priority:** Must-have
-
----
-
-### US-5: Navigate Between Sections Easily
-**As a** user, **I want to** move between Reference, Letter Quiz, and Word Quiz **so that** I can use the app fluidly.
-
-**Acceptance criteria:**
-- Bottom navigation bar with clear icons and labels
-- Three items: Reference, Letter Quiz, Word Quiz
-- Current section is visually highlighted
-- Navigation is instant (no loading screens)
-- Back button exits app from any main tab
-- State is preserved when switching tabs (quiz progress isn't lost)
-
-**Priority:** Must-have
-
----
-
-### US-6: Use the App Offline
-**As a** user, **I want** the app to work without internet **so that** I can use it anywhere.
-
-**Acceptance criteria:**
-- App launches and functions fully with airplane mode enabled
-- No network calls are made at any point
-- No error messages or degraded experience offline
-
-**Priority:** Must-have
+### US-10: Accessibility
+- Every control has a screen-reader label; feedback is announced.
+- Usable with system text at 200%: nothing overflows, clips or breaks a word
+  in the middle (long words shrink to fit instead).
+- Touch targets at least 48×48dp.
+- Right and wrong always come with an icon and words, not colour alone.
+- Animations (reveal, confetti, score ring) respect "reduce motion".
 
 ---
 
-### US-7: Use the App with Accessibility Features
-**As a** user with a disability, **I want** the app to work with screen readers and large text **so that** I can use it like anyone else.
+## Screens
 
-**Acceptance criteria:**
-- All interactive elements have semantic labels for TalkBack
-- App is usable with system font scaled to 200%
-- Touch targets are at least 48x48dp
-- Color is never the only way information is conveyed
-- Animations respect system "reduce motion" setting
-
-**Priority:** Must-have
-
----
-
-## Screen Inventory
-
-| Screen | Description |
-|--------|-------------|
-| **Reference** | Scrollable list of all 26 NATO alphabet entries. Default landing screen. |
-| **Letter Quiz** | Single letter flashcard with Reveal and Next buttons always visible, plus progress indicator |
-| **Word Quiz** | Shows a random word with Show Me and Next buttons always visible, plus animated reveal |
-| **About** | Shared About page: mission statement, donation link, version info |
+| Route | Screen |
+|-------|--------|
+| `/` | Home |
+| `/reference` | Learn A to Z |
+| `/letter-quiz` | Flashcards |
+| `/word-quiz` | Spell a word / Today's word |
+| `/voice-quiz` | Say it out loud |
+| `/results` | Results (after a flashcard or voice round) |
+| `/settings` | Settings |
+| `/about` | About |
 
 ---
 
-## UX Flows
+## Tests
 
-### Flow 1: First Launch
-1. User opens app → lands on **Reference** screen (bottom nav: Reference is selected)
-2. User scrolls through the alphabet, reading entries
-3. User taps "Letter Quiz" in bottom nav → enters flashcard mode
-4. User taps "Word Quiz" in bottom nav → enters word quiz mode
+Automated (`flutter test`):
 
-### Flow 2: Letter Quiz Session
-1. User enters Letter Quiz → sees a large random letter (e.g., "M") with both "Reveal" and "Next" buttons visible
-2. **Path A (check answer):** User thinks "Mike" → taps "Reveal" → sees "M — Mike" displayed → taps "Next"
-3. **Path B (already knows it):** User thinks "Mike" → taps "Next" directly (skips reveal)
-4. New letter appears, progress indicator updates (e.g., "2 of 26")
-5. After all 26 letters → shows a completion message with option to restart
-6. User can tap "Restart" at any time to begin a new cycle
+- `test/layout_sizes_test.dart`: every screen, in its main states, at
+  320×568, 360×640, 390×844 and two tablet sizes; in dark mode; and with text
+  at 200%. Any overflow fails the test.
+- Screen tests for Home, flashcards, word quiz and A to Z; provider tests for
+  progress, flashcard rating, the word check and voice matching.
+- `test/bundled_fonts_test.dart`: every font the theme uses is bundled.
 
-### Flow 3: Word Quiz Session
-1. User enters Word Quiz → sees a word (e.g., "HELLO") with both "Show Me" and "Next" buttons visible
-2. User says out loud: "Hotel, Echo, Lima, Lima, Oscar"
-3. **Path A (check answer):** User taps "Show Me" →
-   - Letters animate in vertically, staggered (each slides in from right with a slight delay):
-     ```
-     H — Hotel
-     E — Echo
-     L — Lima
-     L — Lima
-     O — Oscar
-     ```
-   - User verifies they got it right (honor system) → taps "Next"
-4. **Path B (already knows it):** User taps "Next" directly (skips reveal)
-5. "Next" always clears any revealed answer and shows a fresh word
+On device (`integration_test/`): a full flow through Home and the modes, and
+the App Store screenshot run (Home, flashcard, revealed card, today's word,
+Results, A to Z).
 
-### Flow 4: Accessing About
-1. From any screen → user taps the info icon (ⓘ) in the top app bar
-2. About page slides in as a new screen (no bottom nav visible)
-3. User reads the mission, optionally taps the donation link (opens external browser)
-4. User taps back → returns to previous screen with state preserved
+Manual checks before release:
+
+| Test | Expected |
+|------|----------|
+| TalkBack / VoiceOver through every screen | Everything announced meaningfully |
+| Airplane mode, launch and use every mode | Works fully |
+| Voice quiz on a real phone, permission allowed and refused | Matches, and the refused screen helps |
+| Share a Results card, then "Save Image" on iOS | Shares; saving asks for photo access and doesn't crash |
 
 ---
 
-## Test Cases
-
-### Reference Screen Tests
-| ID | Test | Expected Result |
-|----|------|-----------------|
-| T-R1 | Open app fresh | Reference screen loads, all 26 entries visible by scrolling |
-| T-R2 | Scroll to bottom | Z = Zulu is the last entry |
-| T-R3 | Rotate device | Layout adjusts, no overflow or clipping |
-| T-R4 | Increase system font to max | Text remains readable, no overlap |
-
-### Letter Quiz Tests
-| ID | Test | Expected Result |
-|----|------|-----------------|
-| T-LQ1 | Enter Letter Quiz | A single random letter is shown prominently |
-| T-LQ2 | Tap Reveal | NATO word appears with smooth animation |
-| T-LQ3 | Tap Next after Reveal | New letter appears, progress updates |
-| T-LQ4 | Tap Next without Reveal | New letter appears, progress updates |
-| T-LQ5 | Complete all 26 letters | Completion message shown, option to restart |
-| T-LQ6 | Tap Restart mid-quiz | Counter resets, new random order begins |
-| T-LQ7 | Switch to another tab and back | Quiz progress is preserved |
-| T-LQ8 | Rapid-tap Next 10 times | No crashes, each tap advances correctly |
-
-### Word Quiz Tests
-| ID | Test | Expected Result |
-|----|------|-----------------|
-| T-WQ1 | Enter Word Quiz | A word is displayed in large text |
-| T-WQ2 | Tap "Show Me" | Letters animate in vertically with stagger effect |
-| T-WQ3 | Tap "Next" after reveal | New word appears, previous answer clears |
-| T-WQ4 | Tap "Next" without reveal | New word appears directly |
-| T-WQ5 | Tap "Show Me" rapidly | Animation plays once, no stacking or glitches |
-| T-WQ6 | Very long word (e.g., "SOMETHING") | All letters visible, scrollable if needed |
-| T-WQ7 | Short word (e.g., "I" or "A") | Displays correctly, not awkwardly empty |
-| T-WQ8 | Use 20+ words in sequence | No repeated words in short succession |
-
-### Navigation Tests
-| ID | Test | Expected Result |
-|----|------|-----------------|
-| T-N1 | Tap each bottom nav item | Correct screen loads each time |
-| T-N2 | Press system back from any tab | App exits (standard Android behavior) |
-| T-N3 | Press system back from About | Returns to previous screen |
-| T-N4 | Switch tabs rapidly | No crashes, correct screen shown |
-
-### Accessibility Tests
-| ID | Test | Expected Result |
-|----|------|-----------------|
-| T-A1 | Enable TalkBack, navigate all screens | All elements are announced meaningfully |
-| T-A2 | Set font to 200% | App remains usable, no text cutoff |
-| T-A3 | Enable "Reduce animations" | Animations are disabled or simplified |
-
-### Offline Test
-| ID | Test | Expected Result |
-|----|------|-----------------|
-| T-O1 | Enable airplane mode, launch app | App works fully |
-
----
-
-## Data Requirements
+## Data
 
 | Data | Source | Storage |
 |------|--------|---------|
-| NATO alphabet (26 entries) | Hardcoded constant | In-app Dart file |
-| 1000 most common English words | Hardcoded constant (sourced from public domain word lists) | In-app Dart file |
-| Quiz progress (current position) | Runtime state | In-memory only (Riverpod state, not persisted) |
+| NATO alphabet (26 entries, audio clips) | Bundled | App assets |
+| Common English words (1,707) | Bundled, public-domain lists | Dart constant |
+| Progress (known letters, streak, best scores, today's word done) | The learner's answers | Shared preferences, on the phone only |
+| Theme and voice quiz setting | Settings | Shared preferences |
 
-**No persistent storage is needed.** Quiz progress resets on app close. No user data is collected or stored.
+No account, no analytics, nothing sent anywhere.
 
 ---
 
 ## Out of Scope
 
-- Voice recognition / speech-to-text (honor system only)
-- Score tracking or statistics across sessions
+- Numbers and punctuation code words (letters only)
 - Custom word lists
-- Numbers or punctuation NATO codes (letters only)
-- Multiplayer or social features
-- User accounts or cloud sync
-- Settings screen (follows system theme automatically)
+- Accounts, cloud sync, leaderboards

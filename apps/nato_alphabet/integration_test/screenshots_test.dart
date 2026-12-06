@@ -9,19 +9,52 @@
 //     --target  integration_test/screenshots_test.dart \
 //     -d "iPhone 16 Pro Max"
 
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:nato_alphabet/app.dart';
+import 'package:nato_alphabet/models/round_result.dart';
+import 'package:nato_alphabet/providers/progress_provider.dart';
 import 'package:nato_alphabet/providers/theme_mode_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// A believable record for the store pictures: a five-day streak and eleven
+/// letters known.
+String sampleProgress() {
+  final now = DateTime.now();
+  final days = [
+    for (var i = 4; i >= 0; i--) dayKey(now.subtract(Duration(days: i)))
+  ];
+  return jsonEncode(ProgressState(
+    letters: {
+      for (final l in 'ABCDEFHKMOS'.split(''))
+        l: const LetterProgress(streak: 3, lastRound: 9, known: true),
+      'G': const LetterProgress(streak: 1, lastRound: 9),
+    },
+    dayStreak: 5,
+    bestDayStreak: 5,
+    lastPlayedDay: days.last,
+    playedDays: days,
+    bestScores: const {'letters': 17},
+    rounds: 9,
+  ).toJson());
+}
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  Future<void> tapText(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.text(label).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label).first);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('capture App Store screenshots', (WidgetTester tester) async {
     // ── App setup ────────────────────────────────────────────────────────────
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'progress_v1': sampleProgress()});
     final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
@@ -38,37 +71,47 @@ void main() {
     await binding.convertFlutterSurfaceToImage();
     await tester.pump();
 
-    // ── 1. Reference screen ───────────────────────────────────────────────
-    // App starts here — scroll up to ensure we're at the top.
+    // ── 1. Home: streak, letters known, today's word ─────────────────────────
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('01_reference');
+    await binding.takeScreenshot('01_home');
 
-    // ── 2. Letter Quiz — question visible ─────────────────────────────────
-    await tester.tap(find.text('Letter Quiz'));
-    await tester.pumpAndSettle();
-    await binding.takeScreenshot('02_letter_quiz_question');
+    // ── 2. Flashcard — question ──────────────────────────────────────────────
+    await tapText(tester, 'Flashcards');
+    await binding.takeScreenshot('02_flashcard_question');
 
-    // ── 3. Letter Quiz — answer revealed ──────────────────────────────────
-    await tester.tap(find.text('Reveal'));
+    // ── 3. Flashcard — revealed and rated ────────────────────────────────────
+    await tapText(tester, 'Reveal');
+    await tapText(tester, 'Knew it');
+    await binding.takeScreenshot('03_flashcard_revealed');
+    await tester.tap(find.byTooltip('Quit to home'));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('03_letter_quiz_revealed');
 
-    // ── 4. Word Quiz — word visible ────────────────────────────────────────
-    await tester.tap(find.text('Word Quiz'));
+    // ── 4. Today's word — spelled out ────────────────────────────────────────
+    await tapText(tester, 'Spell it');
+    await tapText(tester, 'Show me');
+    await binding.takeScreenshot('04_word_revealed');
+    await tester.tap(find.byTooltip('Quit to home'));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('04_word_quiz_question');
 
-    // ── 5. Word Quiz — NATO spelling revealed ─────────────────────────────
-    await tester.tap(find.text('Show Me'));
+    // ── 5. Results after a round ─────────────────────────────────────────────
+    appRouter.push('/results',
+        extra: const RoundResult(
+          kind: 'letters',
+          right: 21,
+          answered: 24,
+          misses: ['Q', 'X', 'J'],
+          newlyKnown: ['G', 'P'],
+          previousBest: 17,
+        ));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('05_word_quiz_revealed');
+    await binding.takeScreenshot('05_results');
+    appRouter.pop();
+    await tester.pumpAndSettle();
 
-    // ── 6. About page ─────────────────────────────────────────────────────
-    // The About button is an IconButton with tooltip 'About' in the AppBar.
-    await tester.tap(find.byTooltip('About'));
-    await tester.pumpAndSettle();
-    await binding.takeScreenshot('06_about');
+    // ── 6. A to Z ────────────────────────────────────────────────────────────
+    await tapText(tester, 'Learn A to Z');
+    await binding.takeScreenshot('06_reference');
   },
-  // Screenshots take longer than the default 10-second timeout.
-  timeout: const Timeout(Duration(minutes: 3)));
+      // Screenshots take longer than the default 10-second timeout.
+      timeout: const Timeout(Duration(minutes: 3)));
 }

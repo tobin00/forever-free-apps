@@ -1,59 +1,48 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nato_alphabet/screens/word_quiz_screen.dart';
 
-Widget makeApp() => const ProviderScope(
-      child: MaterialApp(home: Scaffold(body: WordQuizScreen())),
-    );
+import 'package:nato_alphabet/data/nato_alphabet.dart';
+import 'package:nato_alphabet/providers/word_quiz_provider.dart';
+
+import '../support/pump_app.dart';
+
+Future<void> tapText(WidgetTester tester, String label) async {
+  await tester.ensureVisible(find.text(label).first);
+  await tester.pump();
+  await tester.tap(find.text(label).first);
+  await settle(tester);
+}
 
 void main() {
-  testWidgets('Both Show Me and Next buttons are always visible', (tester) async {
-    await tester.pumpWidget(makeApp());
-    await tester.pumpAndSettle();
-
-    expect(find.text('Show Me'), findsOneWidget);
+  testWidgets('Show me and Next are always visible', (tester) async {
+    await pumpApp(tester, route: '/word-quiz');
+    expect(find.text('Show me'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
   });
 
-  testWidgets('A word is displayed on load', (tester) async {
-    await tester.pumpWidget(makeApp());
-    await tester.pumpAndSettle();
-
-    // The word display should have at least one alphabetic character
-    final textWidgets = tester.widgetList<Text>(find.byType(Text)).toList();
-    final hasWord = textWidgets.any((t) =>
-        t.data != null &&
-        RegExp(r'^[A-Z]+$').hasMatch(t.data!) &&
-        t.data!.length > 1);
-    expect(hasWord, true);
+  testWidgets('the word is on screen', (tester) async {
+    final c = await pumpApp(tester, route: '/word-quiz');
+    expect(find.text(c.read(wordQuizProvider).currentWord), findsOneWidget);
   });
 
-  testWidgets('Tapping Show Me reveals NATO letters', (tester) async {
-    await tester.pumpWidget(makeApp());
-    await tester.pumpAndSettle();
+  testWidgets('Show me spells the word in code, Next clears it',
+      (tester) async {
+    final c = await pumpApp(tester, route: '/word-quiz');
+    final word = c.read(wordQuizProvider).currentWord;
+    final firstCode = NatoData.lookup[word[0]]!;
+    expect(find.text(firstCode), findsNothing);
+    await tapText(tester, 'Show me');
+    expect(find.text(firstCode), findsWidgets);
+    expect(find.text('Got it all'), findsOneWidget);
 
-    await tester.tap(find.text('Show Me'));
-    await tester.pumpAndSettle();
-
-    // After reveal, Show Me should be disabled and the em-dash reveal rows visible
-    expect(find.textContaining('—'), findsWidgets);
+    await tapText(tester, 'Next');
+    expect(find.text('Got it all'), findsNothing);
+    expect(find.text('Word 2'), findsOneWidget);
   });
 
-  testWidgets('Tapping Next clears reveal and shows new word', (tester) async {
-    await tester.pumpWidget(makeApp());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Show Me'));
-    await tester.pumpAndSettle();
-
-    // Reveal rows visible
-    expect(find.textContaining('—'), findsWidgets);
-
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-
-    // Reveal rows gone
-    expect(find.textContaining('—'), findsNothing);
+  testWidgets('Got it all shows the feedback', (tester) async {
+    await pumpApp(tester, route: '/word-quiz');
+    await tapText(tester, 'Show me');
+    await tapText(tester, 'Got it all');
+    expect(find.text('Logged it!'), findsOneWidget);
   });
 }

@@ -1,5 +1,5 @@
 name: nato_alphabet
-description: Forever Free NATO Alphabet Trainer — learn and practice the NATO phonetic alphabet.
+description: Forever Free Say the Alphabet — learn and practise the NATO phonetic alphabet, free and offline.
 publish_to: 'none'
 version: 1.2.0+3
 
@@ -18,12 +18,13 @@ dependencies:
   speech_to_text: ^7.0.0
   shared_app_core:
     path: ../../packages/shared_app_core
+  share_plus: ^13.3.1
+  google_fonts: ^9.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  google_fonts: ^9.0.0
   integration_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.3
@@ -41,3 +42,7 @@ flutter:
   assets:
     - assets/icon/
     - assets/audio/
+    # Bundled so google_fonts never downloads them: the app promises no network
+    # use. Exactly the files google_fonts would fetch (checked by SHA-256),
+    # named as it expects; OFL licence texts alongside.
+    - assets/google_fonts/

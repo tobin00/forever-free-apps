@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>NATO Alphabet Trainer</string>
+	<string>Say the Alphabet</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>NATO Alphabet Trainer</string>
+	<string>Say the Alphabet</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -27,9 +27,11 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Used to check your NATO word pronunciation in the Voice Quiz.</string>
+	<string>Used to check your NATO word pronunciation in the voice quiz.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Lets you save your share card to Photos from the share sheet.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Used to listen for your spoken NATO word answer in the Voice Quiz.</string>
+	<string>Used to listen for your spoken NATO word answer in the voice quiz.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

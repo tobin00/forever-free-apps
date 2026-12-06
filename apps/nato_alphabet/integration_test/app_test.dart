@@ -5,42 +5,42 @@ import 'package:nato_alphabet/main.dart' as app;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Full flow: launch, navigate tabs, quiz', (tester) async {
+  Future<void> tapText(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.text(label).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label).first);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Full flow: Home, flashcards, a word, A to Z', (tester) async {
     app.main();
     await tester.pumpAndSettle();
 
-    // Lands on Reference tab
-    expect(find.text('Alpha'), findsOneWidget);
+    // Lands on Home.
+    expect(find.text('Say the Alphabet'), findsOneWidget);
 
-    // Navigate to Letter Quiz
-    await tester.tap(find.text('Letter Quiz'));
-    await tester.pumpAndSettle();
+    // Flashcards: reveal, rate, next.
+    await tapText(tester, 'Flashcards');
     expect(find.text('Reveal'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
-
-    // Reveal then next
-    await tester.tap(find.text('Reveal'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Reveal');
+    await tapText(tester, 'Knew it');
+    expect(find.text('Logged it!'), findsOneWidget);
+    await tapText(tester, 'Next');
     expect(find.textContaining('2 of 26'), findsOneWidget);
+    await tester.tap(find.byTooltip('Quit to home'));
+    await tester.pumpAndSettle();
 
-    // Navigate to Word Quiz
-    await tester.tap(find.text('Word Quiz'));
+    // Spell a word: show the spelling, then the next word.
+    await tapText(tester, 'Spell a word');
+    await tapText(tester, 'Show me');
+    expect(find.text('Got it all'), findsOneWidget);
+    await tapText(tester, 'Next');
+    expect(find.text('Got it all'), findsNothing);
+    await tester.tap(find.byTooltip('Quit to home'));
     await tester.pumpAndSettle();
-    expect(find.text('Show Me'), findsOneWidget);
 
-    // Reveal and next
-    await tester.tap(find.text('Show Me'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('—'), findsWidgets);
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('—'), findsNothing);
-
-    // Navigate back to Reference
-    await tester.tap(find.text('Reference'));
-    await tester.pumpAndSettle();
-    expect(find.text('Alpha'), findsOneWidget);
+    // A to Z.
+    await tapText(tester, 'Learn A to Z');
+    expect(find.text('Alfa'), findsOneWidget);
   });
 }

@@ -10,13 +10,17 @@ void main() {
   });
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    testWidgets('About page donation button on ${platform.name}', (tester) async {
+    testWidgets('About page donation button on ${platform.name}',
+        (tester) async {
       debugDefaultTargetPlatformOverride = platform;
       try {
-        await tester.pumpWidget(const MaterialApp(home: AboutPage(appName: 'Test')));
+        await tester
+            .pumpWidget(const MaterialApp(home: AboutPage(appName: 'Test')));
         final shown = platform != TargetPlatform.iOS;
-        expect(find.byType(DonationButton), shown ? findsOneWidget : findsNothing);
-        expect(find.text(Brand.donationParagraph), shown ? findsOneWidget : findsNothing);
+        expect(
+            find.byType(DonationButton), shown ? findsOneWidget : findsNothing);
+        expect(find.text(Brand.donationParagraph),
+            shown ? findsOneWidget : findsNothing);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
