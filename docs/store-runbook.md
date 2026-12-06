@@ -648,3 +648,8 @@ default.
     Pricing and Availability → App Availability → Manage Availability, so the
     app is now in 174 countries. Do the same for future apps unless they get
     that paperwork.
+  - 2026-12-06: owner submitted iOS 1.0 (build 119). App Store status:
+    **Waiting for Review**. Play: Flags of the World is in closed testing and
+    the latest update (build 119, new icon and feature graphic) is published;
+    nothing in production yet. China mainland banners (Security Assessment,
+    AIGC declaration) only matter if we re-add China.
