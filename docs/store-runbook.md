@@ -643,3 +643,8 @@ default.
     country_flags package and the fonts are OFL), the age rating (all
     "None", 4+), App Privacy ("No, we do not collect data", then Publish),
     then Add for Review and Submit.
+  - 2026-12-06: the submit step was blocked by China mainland ("proof of a
+    completed Security Assessment and a report"). Removed China mainland under
+    Pricing and Availability → App Availability → Manage Availability, so the
+    app is now in 174 countries. Do the same for future apps unless they get
+    that paperwork.
