@@ -140,8 +140,9 @@ class _VoiceQuizContent extends ConsumerWidget {
       );
     }
 
-    final showProgress =
-        !state.isComplete && state.status != VoiceQuizStatus.permissionDenied;
+    final showProgress = !state.isComplete &&
+        state.status != VoiceQuizStatus.permissionDenied &&
+        state.status != VoiceQuizStatus.offlineUnavailable;
     return PopScope(
       // The system back button also stops the microphone.
       onPopInvokedWithResult: (_, __) => notifier.cancelListening(),
@@ -158,6 +159,9 @@ class _VoiceQuizContent extends ConsumerWidget {
             child: switch (state) {
               _ when state.status == VoiceQuizStatus.permissionDenied =>
                 const _PermissionDeniedView(),
+              _ when state.status == VoiceQuizStatus.offlineUnavailable =>
+                _OfflineUnavailableView(
+                    onUseOnline: notifier.useOnlineRecognition),
               _ when state.isComplete =>
                 _CompletionView(onRestart: notifier.restart),
               _ => _QuizView(state: state, onNext: next),
@@ -196,6 +200,60 @@ class _PermissionDeniedView extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
+              BigButton(
+                  label: 'Try the flashcards',
+                  outlined: true,
+                  onPressed: () => context.pushReplacement('/letter-quiz')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown on phones that can't recognise speech offline. The online speech
+/// service is the learner's choice, as the spoken word leaves the phone.
+class _OfflineUnavailableView extends StatelessWidget {
+  final VoidCallback onUseOnline;
+
+  const _OfflineUnavailableView({required this.onUseOnline});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final service = Theme.of(context).platform == TargetPlatform.iOS
+        ? 'Apple’s'
+        : 'your phone’s';
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        child: PageWidth(
+          maxWidth: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Icon(Icons.cloud_off_outlined, size: 64, color: p.muted),
+              const SizedBox(height: 20),
+              Text('Offline listening isn’t available',
+                  style: p.display(24), textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Text(
+                'This phone can’t recognise speech without the internet. The voice quiz '
+                'can use $service online speech service instead: each word you say is '
+                'sent to it to be recognised. $appName itself keeps nothing.',
+                style: p.body(15),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text('You can turn this off again in Settings.',
+                  style: p.body(13, color: p.muted),
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 24),
+              BigButton(
+                  label: 'Use online recognition', onPressed: onUseOnline),
+              const SizedBox(height: 10),
               BigButton(
                   label: 'Try the flashcards',
                   outlined: true,

@@ -68,6 +68,12 @@ next.
   that". Microphone listening stops when leaving the screen.
 - If microphone permission is refused, the screen explains how to allow it and
   offers the flashcards instead.
+- Recognition is offline (on the phone) by default. On a phone that can't do
+  that (some iPhones; iOS refuses outright), the screen says so and offers
+  "Use online recognition" (Apple's or the phone's speech service hears each
+  answer) or the flashcards. The choice is saved, and Settings shows a switch
+  to turn it off again. Android already falls back to its usual recogniser by
+  itself, preferring offline.
 
 ### US-6: Results
 - A score ring and a headline ("Loud and clear.", "Coming through.", "Static on
@@ -90,7 +96,9 @@ next.
 - About: the shared Forever Free About page (no donation link on iOS).
 
 ### US-9: Offline
-- Works fully in airplane mode. No network calls; fonts are bundled.
+- Works fully in airplane mode. The app makes no network calls; fonts are
+  bundled. (Only the opt-in online speech recognition above uses the phone's
+  own speech service over the internet.)
 
 ### US-10: Accessibility
 - Every control has a screen-reader label; feedback is announced.

@@ -15,6 +15,7 @@ class SettingsScreen extends ConsumerWidget {
     final p = context.palette;
     final themeMode = ref.watch(themeModeProvider);
     final voiceOn = ref.watch(voiceQuizEnabledProvider);
+    final online = ref.watch(voiceOnlineAllowedProvider);
 
     Widget heading(String text) => Padding(
           padding: const EdgeInsets.only(top: 24, bottom: 10),
@@ -86,6 +87,38 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                // Only shown once chosen in the voice quiz, so it can be
+                // turned off again.
+                if (online) ...[
+                  const SizedBox(height: 10),
+                  Panel(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+                    child: MergeSemantics(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Online speech recognition',
+                                    style: p.body(16, weight: FontWeight.w600)),
+                                Text(
+                                    'Your phone’s speech service hears each answer, for phones that can’t listen offline',
+                                    style: p.body(13, color: p.muted)),
+                              ],
+                            ),
+                          ),
+                          Switch(
+                            value: online,
+                            onChanged: (v) => ref
+                                .read(voiceOnlineAllowedProvider.notifier)
+                                .setAllowed(v),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 heading('Progress'),
                 Panel(
                   child: Column(

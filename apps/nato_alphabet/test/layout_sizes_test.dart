@@ -7,8 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:nato_alphabet/models/round_result.dart';
 import 'package:nato_alphabet/providers/letter_quiz_provider.dart';
+import 'package:nato_alphabet/providers/voice_quiz_provider.dart';
 import 'package:nato_alphabet/providers/word_quiz_provider.dart';
 
+import 'providers/voice_offline_test.dart' show fakeIphoneWithoutOfflineSpeech;
 import 'support/pump_app.dart';
 
 // Phones are locked to portrait (lib/main.dart), so no phone landscape case.
@@ -127,4 +129,23 @@ void main() {
     expect(find.text('Static on the line.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final (size, scale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(360, 640), 2.0),
+  ]) {
+    testWidgets('the offline-speech question fits at $size, text x$scale',
+        (tester) async {
+      fakeIphoneWithoutOfflineSpeech();
+      final c = await pumpApp(tester,
+          route: '/voice-quiz',
+          size: size,
+          textScale: scale,
+          prefs: {'voice_quiz_enabled': true});
+      await c.read(voiceQuizProvider.notifier).startListening();
+      await settle(tester);
+      expect(find.text('Use online recognition'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

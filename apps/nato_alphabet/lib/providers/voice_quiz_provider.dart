@@ -1,11 +1,14 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../data/nato_alphabet.dart';
 import 'progress_provider.dart';
+import 'voice_quiz_settings_provider.dart';
 
 enum VoiceQuizStatus {
   /// STT not yet initialized (first load after enabling).
@@ -28,6 +31,10 @@ enum VoiceQuizStatus {
 
   /// Microphone permission was denied.
   permissionDenied,
+
+  /// The phone can't recognise speech offline, and the learner hasn't chosen
+  /// the online speech service.
+  offlineUnavailable,
 }
 
 class VoiceQuizState {
@@ -144,6 +151,18 @@ bool isVoiceMatch(String letter, String heard) {
   return false;
 }
 
+/// Whether a failed `listen` means the phone can't recognise speech offline.
+@visibleForTesting
+bool isOfflineUnsupported(Object error) {
+  final message = switch (error) {
+    ListenFailedException(:final message) => message,
+    PlatformException(:final code, :final message) =>
+      code == 'onDeviceError' ? 'on device' : message,
+    _ => null,
+  };
+  return (message ?? '').toLowerCase().contains('on device');
+}
+
 // ---------------------------------------------------------------------------
 // Notifier
 // ---------------------------------------------------------------------------
@@ -197,16 +216,41 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
     state =
         state.copyWith(status: VoiceQuizStatus.listening, clearHeardWord: true);
 
-    await _speech.listen(
-      onResult: _onResult,
-      listenOptions: SpeechListenOptions(
-        listenFor: const Duration(seconds: 6),
-        pauseFor: const Duration(seconds: 2),
-        partialResults: false,
-        cancelOnError: true,
-        onDevice: true, // use on-device recognition when available (privacy)
-      ),
-    );
+    // Offline recognition keeps the spoken word on the phone. Android falls
+    // back to its usual recogniser by itself; iOS refuses instead, so the
+    // learner is asked before the online service is used.
+    final online = ref.read(voiceOnlineAllowedProvider);
+    try {
+      await _speech.listen(
+        onResult: _onResult,
+        listenOptions: SpeechListenOptions(
+          listenFor: const Duration(seconds: 6),
+          pauseFor: const Duration(seconds: 2),
+          partialResults: false,
+          cancelOnError: true,
+          onDevice: !online,
+        ),
+      );
+    } on Object catch (e) {
+      // The plugin turns iOS's "on device recognition is not supported"
+      // into a ListenFailedException, keeping only the message.
+      if (!ref.mounted) return;
+      await _speech.cancel();
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        status: !online && isOfflineUnsupported(e)
+            ? VoiceQuizStatus.offlineUnavailable
+            : VoiceQuizStatus.noSpeech,
+        clearHeardWord: true,
+      );
+    }
+  }
+
+  /// The learner chose the online speech service: remember it and listen.
+  Future<void> useOnlineRecognition() async {
+    ref.read(voiceOnlineAllowedProvider.notifier).setAllowed(true);
+    state = state.copyWith(status: VoiceQuizStatus.idle);
+    await startListening();
   }
 
   Future<void> cancelListening() async {
@@ -231,9 +275,11 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
     if (state.status == VoiceQuizStatus.listening) _speech.cancel();
     final letters = NatoData.entries.map((e) => e.letter).toList()
       ..shuffle(Random());
-    // Keep a blocked microphone or a recogniser still starting up as it is:
+    // Keep a blocked microphone, missing offline recognition or a recogniser
+    // still starting up as it is:
     // restarting the round doesn't change either.
     final keep = state.status == VoiceQuizStatus.permissionDenied ||
+        state.status == VoiceQuizStatus.offlineUnavailable ||
         state.status == VoiceQuizStatus.initializing;
     state = VoiceQuizState(
       shuffledLetters: letters,
