@@ -41,6 +41,7 @@ dependencies:
   audioplayers: ^6.8.1
   google_fonts: ^9.0.0
   url_launcher: ^6.3.3
+  share_plus: ^13.3.1
   shared_app_core:
     path: ../../packages/shared_app_core
 

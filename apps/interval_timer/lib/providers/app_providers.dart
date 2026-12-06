@@ -14,20 +14,38 @@ class TimerSettings {
   final double volume;
   final DialStyle style;
   final ThemeMode themeMode;
+  /// Silences the beeps; the dial still ticks.
+  final bool muted;
+  /// Keeps the screen on while a workout runs.
+  final bool keepAwake;
 
   const TimerSettings({
     this.sound = BeepSound.bright,
     this.volume = 0.7,
-    this.style = DialStyle.pulse,
+    this.style = DialStyle.ring,
     this.themeMode = ThemeMode.system,
+    this.muted = false,
+    this.keepAwake = true,
   });
 
-  TimerSettings copyWith({BeepSound? sound, double? volume, DialStyle? style, ThemeMode? themeMode}) =>
+  /// The volume the beeps actually play at.
+  double get effectiveVolume => muted ? 0 : volume;
+
+  TimerSettings copyWith({
+    BeepSound? sound,
+    double? volume,
+    DialStyle? style,
+    ThemeMode? themeMode,
+    bool? muted,
+    bool? keepAwake,
+  }) =>
       TimerSettings(
         sound: sound ?? this.sound,
         volume: volume ?? this.volume,
         style: style ?? this.style,
         themeMode: themeMode ?? this.themeMode,
+        muted: muted ?? this.muted,
+        keepAwake: keepAwake ?? this.keepAwake,
       );
 }
 
@@ -46,8 +64,11 @@ class SettingsNotifier extends Notifier<TimerSettings> {
     state = TimerSettings(
       sound: _byName(BeepSound.values, p.getString('sound'), BeepSound.bright),
       volume: p.getDouble('volume') ?? 0.7,
-      style: _byName(DialStyle.values, p.getString('style'), DialStyle.pulse),
+      // Older versions stored pulse/minimal/neon; those fall back to Ring.
+      style: _byName(DialStyle.values, p.getString('style'), DialStyle.ring),
       themeMode: _byName(ThemeMode.values, p.getString('themeMode'), ThemeMode.system),
+      muted: p.getBool('muted') ?? false,
+      keepAwake: p.getBool('keepAwake') ?? true,
     );
   }
 
@@ -58,6 +79,8 @@ class SettingsNotifier extends Notifier<TimerSettings> {
     await p.setDouble('volume', s.volume);
     await p.setString('style', s.style.name);
     await p.setString('themeMode', s.themeMode.name);
+    await p.setBool('muted', s.muted);
+    await p.setBool('keepAwake', s.keepAwake);
   }
 }
 
@@ -107,6 +130,15 @@ class WorkoutsNotifier extends Notifier<List<Workout>> {
         .toList();
     await _persist();
     return saved;
+  }
+
+  /// Puts back a workout removed by [delete] at its old position (Undo).
+  Future<void> restore(Workout w, int index) async {
+    if (state.any((x) => x.id == w.id)) return;
+    final list = [...state];
+    list.insert(index.clamp(0, list.length), w);
+    state = list;
+    await _persist();
   }
 
   Future<void> delete(String id) async {
