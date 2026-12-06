@@ -43,6 +43,13 @@ final wakeLockProvider = Provider<Future<void> Function(bool on)>(
   },
 );
 
+/// The monotonic clock a workout reads its time from. Swappable in tests and
+/// in the store screenshot run, which set the time directly.
+final runClockProvider = Provider<Duration Function()>((ref) {
+  final watch = Stopwatch()..start();
+  return () => watch.elapsed;
+});
+
 /// What each phase says. Work and Rest differ in colour, icon and words.
 String phaseWord(Phase p) => p == Phase.work ? 'Work' : 'Rest';
 String phaseSub(Phase p) => p == Phase.work ? 'Keep going' : 'Catch your breath';
@@ -57,8 +64,7 @@ class RunScreen extends ConsumerStatefulWidget {
 
 class _RunScreenState extends ConsumerState<RunScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  final _clock = Stopwatch()..start();
-  late final TimerSession _session = TimerSession(widget.workout, now: () => _clock.elapsed);
+  late final TimerSession _session = TimerSession(widget.workout, now: ref.read(runClockProvider));
   late final Ticker _ticker = createTicker(_onTick);
   late final CuePlayer _cues = ref.read(cuePlayerFactoryProvider)();
   late final _wakeLock = ref.read(wakeLockProvider);

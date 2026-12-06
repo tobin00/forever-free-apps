@@ -3,7 +3,7 @@
 # on a Mac with Xcode 26+, after signing is installed (scripts/ci/ios-signing.sh,
 # or Codemagic's ios_signing). Needs codemagic-cli-tools for xcode-project.
 #
-#   scripts/ci/ios-ipa.sh nato|flags
+#   scripts/ci/ios-ipa.sh nato|flags|timer
 #
 # Output: <app>/build/ios/ipa/*.ipa
 set -euo pipefail

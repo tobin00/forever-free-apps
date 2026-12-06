@@ -15,9 +15,10 @@ is the product design).
 - The screen stays on during a workout (`wakelock_plus`).
 - Saved workouts and settings are stored only on the device
   (`shared_preferences`).
-- Dial looks: Pulse, Minimal, Neon.
+- Dial looks: Ring, Big numbers, Calm (the Field Day design).
 
 Ids: Android `com.foreverfree.interval_timer`, iOS `com.foreverfree.intervalTimer`.
 
-Not yet: app icon, store listing, CI/store-release wiring, beeps while the
-phone is locked (iOS background audio mode).
+Store builds: `git tag timer-v1.0.0` (see `.github/workflows/store-release.yml`);
+listing in `docs/interval_timer/STORE-LISTING.md`. Not yet: the app icon, and
+beeps while the phone is locked (iOS background audio mode).

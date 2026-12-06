@@ -4,7 +4,8 @@ name: Store release
 # is the by-hand fallback; both run the same scripts/ci/ steps.
 #
 #   git tag nato-v1.2.0;  git push origin nato-v1.2.0    # NATO Alphabet
-#   git tag flags-v1.0.0; git push origin flags-v1.0.0   # Country Flags
+#   git tag flags-v1.0.0; git push origin flags-v1.0.0   # Flags of the World
+#   git tag timer-v1.0.0; git push origin timer-v1.0.0   # Interval Timer
 #
 # The tag's version must match the app's pubspec.yaml. Android goes to Play
 # internal testing as a draft, iOS to TestFlight. Either platform can also be
@@ -22,6 +23,7 @@ name: Store release
 # scripts/set-store-secrets.ps1:
 #   NATO_KEYSTORE_BASE64, NATO_KEYSTORE_PASSWORD, NATO_KEY_ALIAS
 #   FLAGS_KEYSTORE_BASE64, FLAGS_KEYSTORE_PASSWORD, FLAGS_KEY_ALIAS
+#   TIMER_KEYSTORE_BASE64, TIMER_KEYSTORE_PASSWORD, TIMER_KEY_ALIAS
 #   PLAY_SERVICE_ACCOUNT_JSON
 #   APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_ISSUER_ID,
 #   APP_STORE_CONNECT_PRIVATE_KEY
@@ -29,13 +31,13 @@ name: Store release
 
 on:
   push:
-    tags: ['nato-v*', 'flags-v*']
+    tags: ['nato-v*', 'flags-v*', 'timer-v*']
   workflow_dispatch:
     inputs:
       app:
         description: Which app
         type: choice
-        options: [nato, flags]
+        options: [nato, flags, timer]
       platform:
         description: Which platform
         type: choice
@@ -141,18 +143,31 @@ jobs:
           APP: ${{ needs.setup.outputs.app }}
           NATO_KEYSTORE_BASE64: ${{ secrets.NATO_KEYSTORE_BASE64 }}
           FLAGS_KEYSTORE_BASE64: ${{ secrets.FLAGS_KEYSTORE_BASE64 }}
+          TIMER_KEYSTORE_BASE64: ${{ secrets.TIMER_KEYSTORE_BASE64 }}
         run: |
-          if [ "$APP" = nato ]; then key="$NATO_KEYSTORE_BASE64"; else key="$FLAGS_KEYSTORE_BASE64"; fi
-          if [ -z "$key" ]; then echo "No keystore secret for $APP." >&2; exit 1; fi
+          case "$APP" in
+            nato) key="$NATO_KEYSTORE_BASE64" ;;
+            flags) key="$FLAGS_KEYSTORE_BASE64" ;;
+            timer) key="$TIMER_KEYSTORE_BASE64" ;;
+          esac
+          if [ -z "${key:-}" ]; then echo "No keystore secret for $APP." >&2; exit 1; fi
           printf '%s' "$key" | base64 --decode > "$RUNNER_TEMP/upload.jks"
           echo "CM_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: Build the app bundle
         env:
           APP: ${{ needs.setup.outputs.app }}
-          CM_KEYSTORE_PASSWORD: ${{ needs.setup.outputs.app == 'nato' && secrets.NATO_KEYSTORE_PASSWORD || secrets.FLAGS_KEYSTORE_PASSWORD }}
-          CM_KEY_ALIAS: ${{ needs.setup.outputs.app == 'nato' && secrets.NATO_KEY_ALIAS || secrets.FLAGS_KEY_ALIAS }}
+          NATO_KEYSTORE_PASSWORD: ${{ secrets.NATO_KEYSTORE_PASSWORD }}
+          NATO_KEY_ALIAS: ${{ secrets.NATO_KEY_ALIAS }}
+          FLAGS_KEYSTORE_PASSWORD: ${{ secrets.FLAGS_KEYSTORE_PASSWORD }}
+          FLAGS_KEY_ALIAS: ${{ secrets.FLAGS_KEY_ALIAS }}
+          TIMER_KEYSTORE_PASSWORD: ${{ secrets.TIMER_KEYSTORE_PASSWORD }}
+          TIMER_KEY_ALIAS: ${{ secrets.TIMER_KEY_ALIAS }}
         run: |
+          prefix="$(printf '%s' "$APP" | tr '[:lower:]' '[:upper:]')"
+          pw_var="${prefix}_KEYSTORE_PASSWORD"
+          alias_var="${prefix}_KEY_ALIAS"
+          export CM_KEYSTORE_PASSWORD="${!pw_var}" CM_KEY_ALIAS="${!alias_var}"
           scripts/ci/android-bundle.sh "$APP"
           source scripts/ci/app.sh "$APP"
           echo "AAB=$APP_DIR/build/app/outputs/bundle/release/app-release.aab" >> "$GITHUB_ENV"

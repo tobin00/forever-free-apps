@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sourced by the other scripts: maps an app key to its folder and store ids.
 #
-#   source scripts/ci/app.sh nato     # or: flags
+#   source scripts/ci/app.sh nato     # or: flags, timer
 #
 # Sets APP_DIR (relative to the repo root), ANDROID_PACKAGE, IOS_BUNDLE_ID and
 # APP_VERSION (pubspec's x.y.z, without the +build suffix; the build number
@@ -17,8 +17,13 @@ case "${1:-}" in
     ANDROID_PACKAGE=com.foreverfree.country_flags
     IOS_BUNDLE_ID=com.foreverfree.countryFlags
     ;;
+  timer)
+    APP_DIR=apps/interval_timer
+    ANDROID_PACKAGE=com.foreverfree.interval_timer
+    IOS_BUNDLE_ID=com.foreverfree.intervalTimer
+    ;;
   *)
-    echo "Usage: $0 nato|flags" >&2
+    echo "Usage: $0 nato|flags|timer" >&2
     exit 2
     ;;
 esac

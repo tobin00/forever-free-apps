@@ -676,3 +676,28 @@ default.
     accepted it) and subtitle "NATO phonetic alphabet trainer". Typing into
     the version page's text areas froze the Chrome tab twice (likely a
     dialog); promotional text typed, the rest still to fill.
+- **Interval Timer, first store setup (2026-12-06).** Field Day redesign
+  built in `a92270e`; name stays Interval Timer for now (owner).
+  - Repo: release signing in `android/app/build.gradle.kts` (as Flags),
+    `ITSAppUsesNonExemptEncryption = NO` and a Photos-add usage string in
+    Info.plist, app key `timer` in `scripts/ci/app.sh`, `timer-v*` tags in
+    `store-release.yml` (secrets `TIMER_KEYSTORE_BASE64`,
+    `TIMER_KEYSTORE_PASSWORD`, `TIMER_KEY_ALIAS`), and
+    `scripts/set-store-secrets.ps1 -TimerOnly`. Privacy page lists the app.
+  - Copy and screenshots: `docs/interval_timer/STORE-LISTING.md` and
+    `docs/interval_timer/store_assets/screenshots/` (7 per slot, from
+    `apps/interval_timer/integration_test/screenshots_test.dart`, which sets
+    the workout clock through `runClockProvider`).
+  - Apple Developer: App ID "Interval Timer", `com.foreverfree.intervalTimer`,
+    no capabilities.
+  - App Store Connect: **"Forever Free Interval Timer"**, Apple ID
+    `6843713339`, SKU `intervaltimer-ios`, English (U.S.) (Full Access could
+    not be saved, as before). Subtitle, Health & Fitness / Utilities, price
+    Free, 174 countries (China mainland off), privacy policy URL, and the 1.0
+    page's promotional text, description, keywords, support URL, review
+    notes, no sign-in, manual release. Typing the description took over 30
+    seconds and timed out the Chrome tool, but it finished and saved.
+  - Waiting on the owner: the app icon (ChatGPT), the upload keystore
+    `intervaltimer-upload.jks` (alias `intervaltimer-upload`) and
+    `set-store-secrets.ps1 -TimerOnly`; the Play "Create app" declarations;
+    then copyright, review contact, Content Rights, age rating, App Privacy.

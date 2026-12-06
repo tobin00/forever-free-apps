@@ -4,7 +4,7 @@
 # Actions' Mac runners, and a spare Mac used by hand. Needs codemagic-cli-tools
 # (pip install codemagic-cli-tools), the same tools Codemagic runs.
 #
-#   scripts/ci/ios-signing.sh nato|flags
+#   scripts/ci/ios-signing.sh nato|flags|timer
 #
 # Environment:
 #   APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_ISSUER_ID,

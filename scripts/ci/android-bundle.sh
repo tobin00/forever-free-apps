@@ -2,7 +2,7 @@
 # Build one app's signed Android App Bundle. Run by GitHub Actions, Codemagic
 # and by hand; only the signing inputs differ.
 #
-#   scripts/ci/android-bundle.sh nato|flags
+#   scripts/ci/android-bundle.sh nato|flags|timer
 #
 # Signing (each app's android/app/build.gradle.kts reads either):
 #   CM_KEYSTORE_PATH, CM_KEYSTORE_PASSWORD, CM_KEY_ALIAS [, CM_KEY_PASSWORD]

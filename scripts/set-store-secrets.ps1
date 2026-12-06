@@ -4,6 +4,9 @@
 # Run it yourself, in PowerShell, from the repository root:
 #   .\scripts\set-store-secrets.ps1
 #
+# To add only the Interval Timer upload key (the others are already set):
+#   .\scripts\set-store-secrets.ps1 -TimerOnly
+#
 # Key files are read straight from where they live in Dropbox; the three
 # passwords and the issuer id are typed at a prompt. Nothing is printed, and
 # no value is put on a command line: each one goes to `gh secret set` through
@@ -17,7 +20,8 @@
 param(
     [string]$Repo = "tobin00/forever-free-apps",
     [string]$KeysDir = "$env:USERPROFILE\Dropbox\private",
-    [string]$P12Path
+    [string]$P12Path,
+    [switch]$TimerOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -53,6 +57,19 @@ function Read-FileText([string]$Path) {
 
 gh auth status *> $null
 if ($LASTEXITCODE -ne 0) { throw "Sign in to the GitHub CLI first: gh auth login" }
+
+if ($TimerOnly) {
+    $timerJks = Join-Path $KeysDir "androidkeys\intervaltimer-upload.jks"
+    if (-not (Test-Path -LiteralPath $timerJks)) { throw "Not found: $timerJks" }
+    $timerPassword = Read-Secret "Interval Timer upload keystore password (intervaltimer-upload.jks)"
+    Write-Host "Setting the Interval Timer secrets on $Repo ..."
+    Set-StoreSecret "TIMER_KEYSTORE_BASE64" (Read-FileBase64 $timerJks)
+    Set-StoreSecret "TIMER_KEYSTORE_PASSWORD" $timerPassword
+    Set-StoreSecret "TIMER_KEY_ALIAS" "intervaltimer-upload"
+    $timerPassword = $null
+    Write-Host "Done. The three Interval Timer secrets are set."
+    return
+}
 
 $natoJks = Join-Path $KeysDir "androidkeys\nato-upload.jks"
 $flagsJks = Join-Path $KeysDir "androidkeys\countryflags-upload.jks"
