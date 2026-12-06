@@ -13,6 +13,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:nato_alphabet/app.dart';
 import 'package:nato_alphabet/models/round_result.dart';
@@ -111,6 +112,19 @@ void main() {
     // ── 6. A to Z ────────────────────────────────────────────────────────────
     await tapText(tester, 'Learn A to Z');
     await binding.takeScreenshot('06_reference');
+    appRouter.pop();
+    await tester.pumpAndSettle();
+
+    // ── 7. Home in dark mode ─────────────────────────────────────────────────
+    ProviderScope.containerOf(tester.element(find.byType(NatoAlphabetApp)))
+        .read(themeModeProvider.notifier)
+        .setThemeMode(ThemeMode.dark);
+    await tester.pumpAndSettle();
+    // Home keeps its scroll position from opening A to Z; back to the top.
+    await tester.fling(
+        find.byType(Scrollable).first, const Offset(0, 3000), 5000);
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('07_home_dark');
   },
       // Screenshots take longer than the default 10-second timeout.
       timeout: const Timeout(Duration(minutes: 3)));

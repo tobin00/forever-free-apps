@@ -653,3 +653,26 @@ default.
     the latest update (build 119, new icon and feature graphic) is published;
     nothing in production yet. China mainland banners (Security Assessment,
     AIGC declaration) only matter if we re-add China.
+- **Part B, Say the Alphabet update to the stores (2026-12-06, owner asked
+  to update the stores and make new builds).** Owner decisions earlier the
+  same day: name **Say the Alphabet**, the Field Notes look (commits
+  `a6c86f9`, `60d2e9c`).
+  - Version **2.0.0**. New telegram-slip icon drawn in code
+    (`apps/nato_alphabet/assets/icon/source/make_icon.py`), with an adaptive
+    foreground and a monochrome layer. Store copy in
+    `docs/nato_alphabet/STORE-LISTING.md` (the iOS file was folded into it).
+    Feature graphic, 512 icon and 7 screenshots per slot in
+    `docs/nato_alphabet/store_assets/`, taken on the Tablet_10inch emulator
+    as for Flags (phone 1080×2400 at density 420, 7"/10" 1440×2560 at 320,
+    iPhone 1206×2622 at 480, iPad 2064×2752 at 320).
+  - Play upload key reset: still only "We've received a request" (4 Dec);
+    the App signing page shows no upload key section while it is pending.
+    Android builds wait for approval.
+  - Play: default listing renamed "Say the Alphabet: NATO Code", new short
+    and full description, new icon and feature graphic, saved as a draft.
+    Screenshots still to swap.
+  - App Store: version 2.0.0 created (Prepare for Submission). App
+    Information: name "Say the Alphabet: NATO Code" (saved, so Apple
+    accepted it) and subtitle "NATO phonetic alphabet trainer". Typing into
+    the version page's text areas froze the Chrome tab twice (likely a
+    dialog); promotional text typed, the rest still to fill.

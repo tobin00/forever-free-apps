@@ -1,7 +1,7 @@
 name: nato_alphabet
 description: Forever Free Say the Alphabet — learn and practise the NATO phonetic alphabet, free and offline.
 publish_to: 'none'
-version: 1.2.0+3
+version: 2.0.0+4
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -34,8 +34,11 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/icon/icon.png"
   min_sdk_android: 21
-  adaptive_icon_background: "#1B5E7B"
-  adaptive_icon_foreground: "assets/icon/icon.png"
+  # Drawn by assets/icon/source/make_icon.py (Field Notes telegram slip).
+  adaptive_icon_background: "#1F5C63"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true
