@@ -737,5 +737,7 @@ default.
   - Waiting on the owner: Play content rating (IARC) and target audience, then submit
     data safety; App Store Connect copyright, review contact, Content Rights,
     age rating, App Privacy. App Store Connect screenshots (7 iPhone 6.3",
-    7 iPad 13") uploaded. Still for Claude: attach the TestFlight build to
-    1.0 once CI uploads it.
+    7 iPad 13") uploaded; build 132 attached to 1.0 and saved. Health &
+    Fitness apps also get App Compliance → "Regulated Medical Device" (owner
+    declares it is not one); the China mainland rows there can stay, since
+    China is excluded.
