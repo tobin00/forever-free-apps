@@ -730,8 +730,12 @@ default.
     "none" option), data safety "collects/shares nothing" saved as a draft
     (it cannot be submitted before target audience). Internal testing testers:
     "Tiki Torch internal".
-  - Waiting on the owner: push tag `timer-v1.0.0` (the auto-mode classifier
-    blocked it); Play content rating (IARC) and target audience, then submit
+  - `timer-v1.0.0` (build 132, `556255e`) pushed 2026-12-07 with the owner's
+    OK: run 47742611131 green; Play internal testing has draft release 1.0.0;
+    the iOS upload was accepted (warning 90725: iOS 27 SDK required from
+    April 2027).
+  - Waiting on the owner: Play content rating (IARC) and target audience, then submit
     data safety; App Store Connect copyright, review contact, Content Rights,
-    age rating, App Privacy. Still for Claude: App Store Connect screenshots,
-    and attaching the TestFlight build to 1.0 once CI uploads it.
+    age rating, App Privacy. App Store Connect screenshots (7 iPhone 6.3",
+    7 iPad 13") uploaded. Still for Claude: attach the TestFlight build to
+    1.0 once CI uploads it.
