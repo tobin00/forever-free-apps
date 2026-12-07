@@ -7,17 +7,16 @@
 > `nato-alphabet-ios`).
 
 The owner chose the name **Say the Alphabet** and the Field Notes look on
-2026-12-06. The launcher label is the plain name. The store titles add
-": NATO Code" so search still finds the app by "NATO" (the old title
-started with it). If App Store Connect refuses the title, try
-"Say the Alphabet - NATO Code", then "Say the Alphabet - Free".
+2026-12-06, and the plain name on both stores too (not
+"Say the Alphabet: NATO Code"). Search still finds the app by "NATO"
+through the short description, the iOS subtitle and the keywords.
 
 ---
 
 ## Google Play Store
 
-**App name** (max 30 chars, 27):
-> Say the Alphabet: NATO Code
+**App name** (max 30 chars, 16):
+> Say the Alphabet
 
 **Short description** (max 80 chars, 74):
 > Learn the NATO phonetic alphabet with flashcards, words and voice. No ads.
@@ -99,8 +98,8 @@ All in `store_assets/`:
 
 ## Apple App Store
 
-**Name** (max 30, 27):
-> Say the Alphabet: NATO Code
+**Name** (max 30, 16):
+> Say the Alphabet
 
 **Subtitle** (max 30, 30):
 > NATO phonetic alphabet trainer

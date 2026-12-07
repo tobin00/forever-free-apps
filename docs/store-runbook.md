@@ -688,6 +688,11 @@ default.
     13" screenshots. Saved and checked after a reload. Not submitted.
   - China mainland: removed with the owner's OK (2026-12-06); 174
     countries, China "Processing to Not Available" (takes up to 24 hours).
+  - Store name: the owner wants just **"Say the Alphabet"** (2026-12-06).
+    Changed on App Store Connect (App Information, saved, checked after a
+    reload) and in the Play listing draft (saved, checked after a reload).
+    Play notes the short description's "No ads." may stop it promoting the
+    app (no price or promotion words).
   - Play listing draft: 7 phone, 7 seven-inch and 7 ten-inch screenshots
     in order, old ones removed, saved and checked after a reload. Not sent
     for review. How: clear the slot with the X on the first item, open the
