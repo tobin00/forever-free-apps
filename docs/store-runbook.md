@@ -764,3 +764,9 @@ default.
     release 132 (1.0.0) with notes, saved to Publishing overview ("Submit 7
     changes for review" is the owner's click). Then recruit 12+ opted-in
     testers for 14 days before applying for production.
+- **2026-12-07 review of all five apps.**
+  - **Apple's new age-rating questions** (Shared Location, Dating and Relationships) are already answered No for all five apps, so the Jan 15 notice needs nothing more. Checked in each questionnaire: Save was disabled because nothing had changed.
+    - Ratings: 4+ for Say the Alphabet, Interval Timer, Flags and Tiki Torch; 13+ for Tiki Passport.
+  - **Play trader status** is already declared: Non-trader.
+  - **Flags iOS 1.0 rejected under 2.1 (Information Needed).** Apple wants a screen recording from a physical device, plus written answers in the reply and in the App Review notes. The owner is making the recording.
+  - **Tiki Torch** has app code changes since store build 162 (account progress, tutorial, party invite). Build them after 1.0 is approved.
