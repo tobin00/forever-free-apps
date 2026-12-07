@@ -676,6 +676,26 @@ default.
     accepted it) and subtitle "NATO phonetic alphabet trainer". Typing into
     the version page's text areas froze the Chrome tab twice (likely a
     dialog); promotional text typed, the rest still to fill.
+  - iOS build: the first 2.0.0 run failed with "The sandbox is not in sync
+    with the Podfile.lock"; removing the tracked `ios/Podfile` (`faa9bd5`,
+    every plugin is a Swift package) fixed it. Run 47622671975 uploaded
+    build **130** (2.0.0); only warning is the iOS 27 SDK rule from April
+    2027.
+  - App Store 2.0.0 page complete (2026-12-06, fresh tab, text typed a
+    paragraph at a time with Enter pressed separately: no freeze):
+    promotional text, description, What's New, keywords, review notes,
+    build 130 attached, **manual release**, 7 iPhone (1206×2622) and 7 iPad
+    13" screenshots. Saved and checked after a reload. Not submitted.
+  - China mainland: still available (175 countries). Unticking it reaches
+    a confirm that removes the live 1.0 from China within 24 hours; left
+    for the owner's OK.
+  - Play listing draft: 7 phone, 7 seven-inch and 7 ten-inch screenshots
+    in order, old ones removed, saved and checked after a reload. Not sent
+    for review. How: clear the slot with the X on the first item, open the
+    slot's asset library, then upload one file at a time to the library's
+    hidden file input (a multi-file upload attaches in random order);
+    "Attach to listing" in the library's selection bar adds existing
+    assets. Play reuses an existing asset when the bytes match.
 - **Interval Timer, first store setup (2026-12-06).** Field Day redesign
   built in `a92270e`; name stays Interval Timer for now (owner).
   - Repo: release signing in `android/app/build.gradle.kts` (as Flags),
