@@ -741,3 +741,12 @@ default.
     Fitness apps also get App Compliance → "Regulated Medical Device" (owner
     declares it is not one); the China mainland rows there can stay, since
     China is excluded.
+  - 2026-12-07: owner filled the App Store declarations and submitted; iOS
+    1.0 is Waiting for Review (App Store name now shows "Free Interval
+    Timer"). Play: owner did content rating (all lowest, ESRB E), target
+    audience 13+ and data safety. Play's target audience page shows a stale
+    "rating is Teen or higher" note until it is reloaded after IARC. Still
+    open on Play: the default store listing was only a draft, and its new
+    Review step needs the owner's AI asset declaration, then Save; the
+    internal 1.0.0 release (notes added) waits on the owner's "Save and
+    publish"; then "Send app for review" in Publishing overview.
