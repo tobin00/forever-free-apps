@@ -686,9 +686,8 @@ default.
     promotional text, description, What's New, keywords, review notes,
     build 130 attached, **manual release**, 7 iPhone (1206×2622) and 7 iPad
     13" screenshots. Saved and checked after a reload. Not submitted.
-  - China mainland: still available (175 countries). Unticking it reaches
-    a confirm that removes the live 1.0 from China within 24 hours; left
-    for the owner's OK.
+  - China mainland: removed with the owner's OK (2026-12-06); 174
+    countries, China "Processing to Not Available" (takes up to 24 hours).
   - Play listing draft: 7 phone, 7 seven-inch and 7 ten-inch screenshots
     in order, old ones removed, saved and checked after a reload. Not sent
     for review. How: clear the slot with the X on the first item, open the
