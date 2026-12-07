@@ -1,7 +1,7 @@
 # Store Listing — Interval Timer
 
 > Status: first listing, version 1.0.0 (2026-12-06), for the Field Day
-> redesign. The name stays **Interval Timer** for now (owner, 2026-12-06); a
+> redesign. Icon done. The name stays **Interval Timer** for now (owner, 2026-12-06); a
 > unique name comes with a later store update. Ids: Android
 > `com.foreverfree.interval_timer`, iOS `com.foreverfree.intervalTimer`.
 
@@ -83,16 +83,19 @@ tags Play offers.
 
 ## Graphics
 
-All in `store_assets/` once made:
+All in `store_assets/`:
 
-- **Icon**: a cream paper stopwatch with printed ticks and a terracotta work
-  wedge, on teal #1F5C63. The owner generates the art in ChatGPT from the
-  prompt in this session's notes; Claude crops it, makes the launcher icons
-  (adaptive foreground inside the safe zone, monochrome layer) and
-  `icon_512.png`.
-- **Feature graphic** (1024×500): Field Day paper with airmail stripes, the
-  icon, "Interval Timer", a tagline, "FREE · OFFLINE · NO ADS". Made by
-  `make_store_graphics.py` once the icon exists.
+- **Icon** (`icon_512.png` and the launcher icons): a cream paper stopwatch
+  with printed ticks and a terracotta wedge on teal, from the owner's ChatGPT
+  art (2026-12-06). Sources in `apps/interval_timer/assets/icon/source/`;
+  `make_icons.py` there recentres the adaptive foreground inside the safe
+  circle (62% of the canvas) and makes the monochrome layer for themed
+  icons; adaptive background #1E5A60. Then `dart run flutter_launcher_icons`
+  (and revert its `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`
+  change to `project.pbxproj`, a known bug).
+- **Feature graphic** (`feature_graphic_1024x500.png`): Field Day paper with
+  airmail stripes, the icon, "Interval Timer", "Work, rest, repeat. Follow
+  the beeps.", "FREE · OFFLINE · NO ADS". Made by `make_store_graphics.py`.
 - **Screenshots** (`screenshots/<slot>/`) from
   `apps/interval_timer/integration_test/screenshots_test.dart`, which sets
   the workout clock itself so every picture shows the same moment. Taken on

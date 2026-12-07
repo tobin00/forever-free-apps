@@ -20,5 +20,4 @@ is the product design).
 Ids: Android `com.foreverfree.interval_timer`, iOS `com.foreverfree.intervalTimer`.
 
 Store builds: `git tag timer-v1.0.0` (see `.github/workflows/store-release.yml`);
-listing in `docs/interval_timer/STORE-LISTING.md`. Not yet: the app icon, and
-beeps while the phone is locked (iOS background audio mode).
+listing in `docs/interval_timer/STORE-LISTING.md`. Not yet: beeps while the phone is locked (iOS background audio mode).
