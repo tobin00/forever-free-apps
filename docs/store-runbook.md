@@ -750,3 +750,10 @@ default.
     Review step needs the owner's AI asset declaration, then Save; the
     internal 1.0.0 release (notes added) waits on the owner's "Save and
     publish"; then "Send app for review" in Publishing overview.
+  - Later 2026-12-07: owner did the listing and internal release and sent
+    them for review. Claude set up Closed testing - Alpha: every country
+    except China (plus "rest of world"), testers "Forever Free testers",
+    "reda fiverr", "Tiki Torch internal", feedback makeitforeverfree@gmail.com,
+    release 132 (1.0.0) with notes, saved to Publishing overview ("Submit 7
+    changes for review" is the owner's click). Then recruit 12+ opted-in
+    testers for 14 days before applying for production.
