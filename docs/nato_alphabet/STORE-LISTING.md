@@ -18,8 +18,9 @@ through the short description, the iOS subtitle and the keywords.
 **App name** (max 30 chars, 16):
 > Say the Alphabet
 
-**Short description** (max 80 chars, 74):
-> Learn the NATO phonetic alphabet with flashcards, words and voice. No ads.
+**Short description** (max 80 chars, 75; no price or promotion words, or
+Play may not promote the app):
+> Learn the NATO phonetic alphabet with flashcards, words and your own voice.
 
 **Full description** (max 4000 chars):
 ```
