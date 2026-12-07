@@ -717,7 +717,22 @@ default.
     page's promotional text, description, keywords, support URL, review
     notes, no sign-in, manual release. Typing the description took over 30
     seconds and timed out the Chrome tool, but it finished and saved.
-  - Waiting on the owner: the app icon (ChatGPT), the upload keystore
-    `intervaltimer-upload.jks` (alias `intervaltimer-upload`) and
-    `set-store-secrets.ps1 -TimerOnly`; the Play "Create app" declarations;
-    then copyright, review contact, Content Rights, age rating, App Privacy.
+  - Icon and keystore done 2026-12-07: owner's ChatGPT art in
+    `apps/interval_timer/assets/icon/source/` (`make_icons.py` builds the
+    1024 icon, adaptive foreground and monochrome layer); store graphics in
+    `556255e`. Owner set the three `TIMER_*` secrets.
+  - Play Console: app id `4976157527270223020`. Service account given access
+    (view, draft apps, release to production, testing tracks, manage testing
+    tracks). Default store listing (name, descriptions, icon, feature graphic,
+    7 phone + 7 seven-inch + 7 ten-inch screenshots) and store settings
+    (Health & Fitness, email, https website) saved. App content: privacy
+    policy, no ads, no restricted access, no advertising ID, not a government
+    app, no financial features, health "Activity and fitness" (there is no
+    "none" option), data safety "collects/shares nothing" saved as a draft
+    (it cannot be submitted before target audience). Internal testing testers:
+    "Tiki Torch internal".
+  - Waiting on the owner: push tag `timer-v1.0.0` (the auto-mode classifier
+    blocked it); Play content rating (IARC) and target audience, then submit
+    data safety; App Store Connect copyright, review contact, Content Rights,
+    age rating, App Privacy. Still for Claude: App Store Connect screenshots,
+    and attaching the TestFlight build to 1.0 once CI uploads it.
