@@ -102,5 +102,5 @@ Kids category.
 
 **App Review notes:**
 > No sign-in or account. The app works fully offline and collects no data.
-> All features are free; there are no purchases. The Ko-fi link on the
-> About screen opens a web page for optional tips.
+> All features are free; there are no purchases. (The Ko-fi tip link is
+> hidden on iOS.) Full answers to Apple's 2.1 questions: APP-REVIEW-REPLY.md.
