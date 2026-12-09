@@ -695,6 +695,14 @@ default.
     promoting the app; reworded (owner OK) to "Learn the NATO phonetic
     alphabet with flashcards, words and your own voice." and the warning
     went away.
+  - Play upload key reset: done with no second email. The 4 Dec email said
+    the new key becomes valid on 6 Dec 07:22 UTC; Play sends nothing more,
+    and the App signing page still shows no upload key section. The local
+    `nato-upload-certificate.pem` matches the SHA-1 in that email, and the
+    `NATO_KEYSTORE_*` secrets date from 4 Dec. Proof (2026-12-09): run
+    48239222406 (app nato, platform android) built 2.0.0 and Play accepted
+    the bundle on the internal track as a draft ("Successfully committed").
+    Android builds work again.
   - Play listing draft: 7 phone, 7 seven-inch and 7 ten-inch screenshots
     in order, old ones removed, saved and checked after a reload. Not sent
     for review. How: clear the slot with the X on the first item, open the
