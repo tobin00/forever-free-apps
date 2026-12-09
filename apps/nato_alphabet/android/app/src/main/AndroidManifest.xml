@@ -37,6 +37,8 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- The voice quiz is optional: don't hide the app from devices without a microphone. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <queries>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
