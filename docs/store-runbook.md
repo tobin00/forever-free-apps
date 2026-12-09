@@ -764,6 +764,14 @@ default.
     release 132 (1.0.0) with notes, saved to Publishing overview ("Submit 7
     changes for review" is the owner's click). Then recruit 12+ opted-in
     testers for 14 days before applying for production.
+  - 2026-12-07: Apple rejected iOS 1.0 (132) under Guideline 2.1
+    "Information Needed": a screen recording on a physical device starting
+    at launch, plus purpose/audience, setup steps, external services,
+    regional differences, regulated/third-party material, IAP. Answers
+    drafted in `docs/interval_timer/APP-REVIEW-REPLY.md` and saved in the
+    1.0 App Review Notes (Apple asks for both). Owner records the video,
+    replies with it attached, then resubmits. Expect this for future apps:
+    have the recording and answers ready before the first submission.
 - **2026-12-07 review of all five apps.**
   - **Apple's new age-rating questions** (Shared Location, Dating and Relationships) are already answered No for all five apps, so the Jan 15 notice needs nothing more. Checked in each questionnaire: Save was disabled because nothing had changed.
     - Ratings: 4+ for Say the Alphabet, Interval Timer, Flags and Tiki Torch; 13+ for Tiki Passport.
