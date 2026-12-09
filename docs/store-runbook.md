@@ -703,6 +703,13 @@ default.
     48239222406 (app nato, platform android) built 2.0.0 and Play accepted
     the bundle on the internal track as a draft ("Successfully committed").
     Android builds work again.
+  - Closed testing 2.0.0 (2026-12-09, owner OK): Play warned that build
+    144 dropped 19 devices, because RECORD_AUDIO implies a required
+    microphone. Fixed with `uses-feature android.hardware.microphone
+    required="false"` (`1efbaff`); run 48240712517 built **146**, which
+    keeps every device. Release "146 (2.0.0)" on Closed testing - Alpha,
+    with the 2.0.0 release notes, sent for review from Publishing overview
+    ("Changes in review"). Build 144 stays unused in the bundle library.
   - Play listing draft: 7 phone, 7 seven-inch and 7 ten-inch screenshots
     in order, old ones removed, saved and checked after a reload. Not sent
     for review. How: clear the slot with the X on the first item, open the
