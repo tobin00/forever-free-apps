@@ -791,10 +791,9 @@ default.
   - **Apple's new age-rating questions** (Shared Location, Dating and Relationships) are already answered No for all five apps, so the Jan 15 notice needs nothing more. Checked in each questionnaire: Save was disabled because nothing had changed.
     - Ratings: 4+ for Say the Alphabet, Interval Timer, Flags and Tiki Torch; 13+ for Tiki Passport.
   - **Play trader status** is already declared: Non-trader.
-  - **Flags iOS 1.0 rejected under 2.1 (Information Needed).** Apple wants a screen recording from a physical device, plus written answers in the reply and in the App Review notes. The owner is making the recording.
+  - **Flags iOS 1.0 rejected under 2.1 (Information Needed).** Apple wanted a screen recording from a physical device. The owner sent one and resubmitted, along with Interval Timer and Tiki Torch, on 2026-12-10. All three are waiting for review.
   - **Tiki Torch** has app code changes since store build 162 (account progress, tutorial, party invite). Build them after 1.0 is approved.
 - **Flags of the World 1.0.1 (2026-12-10, owner asked for new builds).** Wife's feedback fixes (`db251d9`), with American spelling in all apps (`0d644d0`, `0d7d98c`).
   - The `flags-v1.0.1` tag ran 48482876239, which built **150** for both stores. iOS 150 is on TestFlight, not attached to any version.
-  - Play: Claude added release "150 (1.0.1)" to Closed testing - Alpha, replacing 119, with no devices dropped. It has release notes and is saved in Publishing overview. The owner sends it for review.
-  - Play listing: the live full description still said "recognise" and "colours". Claude fixed both and saved the listing as a draft. The review step asks for the AI asset declaration again, so the owner does that, then Save, then sends both changes from Publishing overview.
-  - App Store: 1.0 is still on the 2.1 Information Needed rejection. To ship the fixes with the reply, rename the App Store version to 1.0.1 (allowed before the first approval), pick build 150 and resubmit with the recording. Otherwise, submit 1.0.1 as an update after 1.0 is approved.
+  - Play: release "150 (1.0.1)" on Closed testing - Alpha (replaces 119, no devices dropped, with release notes). The listing's "recognise/colours" is fixed to American spelling. The owner sent both for review on 2026-12-10.
+  - App Store: the owner sent the recording and resubmitted Flags, Interval Timer and Tiki Torch, which are now waiting for Apple review. Build 150 waits on TestFlight. Submit it as version 1.0.1 after 1.0 is approved.
