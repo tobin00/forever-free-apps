@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -19,6 +20,10 @@ enum VoiceQuizStatus {
 
   /// Mic is active, listening for speech.
   listening,
+
+  /// The mic has stopped and the recognizer is still working out the word.
+  /// Android reports "done" (and sometimes an error) before the result.
+  processing,
 
   /// Recognized word matched the expected NATO word.
   correct,
@@ -167,12 +172,23 @@ bool isOfflineUnsupported(Object error) {
 // Notifier
 // ---------------------------------------------------------------------------
 
+/// How long to wait for the word after the mic stops before deciding
+/// nothing was heard. Android's recognizer can take a couple of seconds.
+@visibleForTesting
+const voiceResultGrace = Duration(seconds: 4);
+
 class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   final _speech = SpeechToText();
+  Timer? _resultTimer;
+
+  bool get _waiting =>
+      state.status == VoiceQuizStatus.listening ||
+      state.status == VoiceQuizStatus.processing;
 
   @override
   VoiceQuizState build() {
     ref.onDispose(() {
+      _resultTimer?.cancel();
       _speech.cancel();
     });
     // Kick off async init without blocking build().
@@ -191,6 +207,11 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
         onError: _onError,
         onStatus: _onStatus,
       );
+      // SpeechToText is one object for the whole app, and initialize() keeps
+      // the first quiz's listeners. Point them at this quiz.
+      _speech
+        ..errorListener = _onError
+        ..statusListener = _onStatus;
       // The quiz may have been closed while the recognizer started.
       if (!ref.mounted) return;
       if (!available) {
@@ -210,9 +231,10 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   // -------------------------------------------------------------------------
 
   Future<void> startListening() async {
-    if (state.status == VoiceQuizStatus.listening) return;
+    if (_waiting) return;
     if (state.isComplete) return;
 
+    _resultTimer?.cancel();
     state =
         state.copyWith(status: VoiceQuizStatus.listening, clearHeardWord: true);
 
@@ -227,7 +249,9 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
           listenFor: const Duration(seconds: 6),
           pauseFor: const Duration(seconds: 2),
           partialResults: false,
-          cancelOnError: true,
+          // Android reports errors that a result still follows; the result
+          // timer decides when nothing was heard.
+          cancelOnError: false,
           onDevice: !online,
         ),
       );
@@ -254,9 +278,10 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   }
 
   Future<void> cancelListening() async {
+    _resultTimer?.cancel();
     await _speech.cancel();
     if (!ref.mounted) return;
-    if (state.status == VoiceQuizStatus.listening) {
+    if (_waiting) {
       state =
           state.copyWith(status: VoiceQuizStatus.idle, clearHeardWord: true);
     }
@@ -264,6 +289,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
 
   void next() {
     if (state.isComplete) return;
+    _resultTimer?.cancel();
     state = state.copyWith(
       currentIndex: state.currentIndex + 1,
       status: VoiceQuizStatus.idle,
@@ -272,7 +298,8 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   }
 
   void restart() {
-    if (state.status == VoiceQuizStatus.listening) _speech.cancel();
+    _resultTimer?.cancel();
+    if (_waiting) _speech.cancel();
     final letters = NatoData.entries.map((e) => e.letter).toList()
       ..shuffle(Random());
     // Keep a blocked microphone, missing offline recognition or a recognizer
@@ -296,6 +323,9 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   void _onResult(SpeechRecognitionResult result) {
     if (!ref.mounted) return; // a late callback after the quiz closed
     if (!result.finalResult) return;
+    // A result for a turn already given up on, or answered, is ignored.
+    if (!_waiting) return;
+    _resultTimer?.cancel();
 
     final heard = result.recognizedWords.trim();
 
@@ -332,20 +362,34 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
 
   void _onStatus(String status) {
     if (!ref.mounted) return; // a late callback after the quiz closed
-    // When the engine finishes without calling onResult (e.g. silence timeout),
-    // treat it as no speech detected.
-    if (status == 'done' && state.status == VoiceQuizStatus.listening) {
-      state = state.copyWith(
-          status: VoiceQuizStatus.noSpeech, clearHeardWord: true);
+    // The mic has stopped. On Android the word usually arrives after this,
+    // so wait for it rather than calling it silence.
+    if ((status == SpeechToText.doneStatus ||
+            status == SpeechToText.notListeningStatus) &&
+        state.status == VoiceQuizStatus.listening) {
+      _awaitResult();
     }
   }
 
   void _onError(dynamic error) {
     if (!ref.mounted) return; // a late callback after the quiz closed
-    if (state.status == VoiceQuizStatus.listening) {
-      state = state.copyWith(
-          status: VoiceQuizStatus.noSpeech, clearHeardWord: true);
-    }
+    // Android sends errors such as "no match" even when a result follows.
+    if (state.status == VoiceQuizStatus.listening) _awaitResult();
+  }
+
+  /// Shows that the word is being checked, and gives up after
+  /// [voiceResultGrace] if the recognizer never sends it.
+  void _awaitResult() {
+    state = state.copyWith(status: VoiceQuizStatus.processing);
+    _resultTimer?.cancel();
+    _resultTimer = Timer(voiceResultGrace, () {
+      if (!ref.mounted) return;
+      if (state.status == VoiceQuizStatus.processing) {
+        _speech.cancel();
+        state = state.copyWith(
+            status: VoiceQuizStatus.noSpeech, clearHeardWord: true);
+      }
+    });
   }
 }
 

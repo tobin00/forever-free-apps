@@ -396,6 +396,15 @@ class _QuizView extends ConsumerWidget {
             style: p.body(18, color: p.primary, weight: FontWeight.w700),
           ),
         ),
+      VoiceQuizStatus.processing => Semantics(
+          key: const ValueKey('processing'),
+          liveRegion: true,
+          child: Text(
+            'Checking…',
+            textAlign: TextAlign.center,
+            style: p.body(18, color: p.primary, weight: FontWeight.w700),
+          ),
+        ),
       _ => const SizedBox.shrink(key: ValueKey('idle')),
     };
 
@@ -423,7 +432,8 @@ class _QuizView extends ConsumerWidget {
           ),
         ],
       );
-    } else if (status == VoiceQuizStatus.initializing) {
+    } else if (status == VoiceQuizStatus.initializing ||
+        status == VoiceQuizStatus.processing) {
       buttons = const Center(
         child: SizedBox(
             width: 56,

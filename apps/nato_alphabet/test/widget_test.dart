@@ -13,7 +13,7 @@ void main() {
     for (final mode in [
       'Flashcards',
       'Spell a word',
-      'Say it out loud',
+      'Say it!',
       'Learn A to Z'
     ]) {
       expect(find.text(mode), findsOneWidget);

@@ -421,8 +421,8 @@ class _ModeTiles extends StatelessWidget {
       _ModeTile(
         route: '/voice-quiz',
         icon: Icons.mic_none,
-        title: 'Say it out loud',
-        subtitle: 'Speak the code word; the app listens and checks',
+        title: 'Say it!',
+        subtitle: 'Speak the code word',
       ),
       _ModeTile(
         route: '/reference',
