@@ -724,7 +724,10 @@ default.
     runner and was re-run). Release "157 (2.0.2)" on Closed testing -
     Alpha plus the description fix (PRACTISE/practise to practice, "Say it
     out loud" to "Say it!") sent for review together ("Changes in review").
-    App Store 2.0.2 still to do: needs the owner's sign-in.
+    App Store (2026-12-10): 2.0.0 was approved ("Ready for Distribution").
+    Version 2.0.2 created with build 157, What's New, and the same
+    description and review-notes fixes; saved and checked after a reload.
+    "Add for Review" is left for the owner.
 - **Interval Timer, first store setup (2026-12-06).** Field Day redesign
   built in `a92270e`; name stays Interval Timer for now (owner).
   - Repo: release signing in `android/app/build.gradle.kts` (as Flags),
