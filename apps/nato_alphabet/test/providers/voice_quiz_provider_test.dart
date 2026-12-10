@@ -99,7 +99,7 @@ void main() {
       expect(isVoiceMatch('X', 'it is x ray'), isTrue);
     });
 
-    test('accepts common spellings the recogniser returns', () {
+    test('accepts common spellings the recognizer returns', () {
       expect(isVoiceMatch('W', 'whisky'), isTrue);
       expect(isVoiceMatch('M', 'mic'), isTrue);
       expect(isVoiceMatch('C', 'Charley'), isTrue);

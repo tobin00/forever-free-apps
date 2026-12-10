@@ -20,7 +20,7 @@ def solid_bbox(img, threshold=128):
     return alpha.getbbox()
 
 
-def centred(src, span):
+def centered(src, span):
     img = Image.open(HERE / src).convert("RGBA")
     art = img.crop(solid_bbox(img))
     scale = SIZE * span / max(art.size)
@@ -33,8 +33,8 @@ def centred(src, span):
 def main():
     full = Image.open(HERE / "full_1254.png").convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
     full.save(OUT / "icon.png")
-    centred("foreground_1254.png", FG_SPAN).save(OUT / "icon_foreground.png")
-    mono = centred("black_1254.png", FG_SPAN)
+    centered("foreground_1254.png", FG_SPAN).save(OUT / "icon_foreground.png")
+    mono = centered("black_1254.png", FG_SPAN)
     # Themed icons use only the alpha; make the shape pure white for clarity.
     white = Image.new("RGBA", mono.size, (255, 255, 255, 255))
     white.putalpha(mono.getchannel("A"))

@@ -7,7 +7,7 @@ import 'package:ff_country_flags/data/countries.dart';
 
 /// Checks the bundled flag history data (assets/data/flag_history.json) that
 /// the flashcards show under each flag: one entry per country, the required
-/// fields (including the capital and a hex swatch per colour), the length
+/// fields (including the capital and a hex swatch per color), the length
 /// limits, and at least two sources each.
 void main() {
   late Map<String, dynamic> data;
@@ -22,7 +22,7 @@ void main() {
     'adopted',
     'adoptedYear',
     'story',
-    'colours',
+    'colors',
     'symbols',
     'funFact',
     'disputed',
@@ -106,7 +106,7 @@ void main() {
         problems.add('$code: story over 420 characters');
       }
 
-      checkItems(code, 'colours', raw['colours'],
+      checkItems(code, 'colors', raw['colors'],
           allowEmpty: false, needsHex: true);
       checkItems(code, 'symbols', raw['symbols'], allowEmpty: true);
 

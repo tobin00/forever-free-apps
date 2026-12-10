@@ -6,7 +6,7 @@ import '../data/countries.dart';
 import '../models/country.dart';
 import 'saved_quiz.dart';
 
-/// A flashcard deck: cards you knew leave it, cards to practise come back a
+/// A flashcard deck: cards you knew leave it, cards to practice come back a
 /// few cards later.
 class FlashcardState {
   /// Cards still to go; the first is the one showing.
@@ -14,15 +14,15 @@ class FlashcardState {
   final int total;
   final int knew;
 
-  /// Different cards sent back to practise at least once.
-  final Set<String> practised;
+  /// Different cards sent back to practice at least once.
+  final Set<String> practiced;
   final bool isRevealed;
 
   const FlashcardState({
     required this.queue,
     required this.total,
     this.knew = 0,
-    this.practised = const {},
+    this.practiced = const {},
     this.isRevealed = false,
   });
 
@@ -33,13 +33,13 @@ class FlashcardState {
   int get position => min(knew + 1, total);
 
   /// Cards not yet marked as known.
-  int get stillPractising => queue.length;
+  int get stillPracticing => queue.length;
 
   Map<String, dynamic> toJson() => {
         'queue': [for (final c in queue) c.isoCode],
         'total': total,
         'knew': knew,
-        'practised': practised.toList(),
+        'practiced': practiced.toList(),
       };
 
   /// Rebuilds a saved deck; throws [FormatException] if it does not fit.
@@ -50,27 +50,27 @@ class FlashcardState {
       queue: queue,
       total: j['total'] as int,
       knew: j['knew'] as int,
-      practised: {for (final iso in j['practised'] as List? ?? const []) iso as String},
+      practiced: {for (final iso in j['practiced'] as List? ?? const []) iso as String},
     );
   }
 
   FlashcardState copyWith({
     List<Country>? queue,
     int? knew,
-    Set<String>? practised,
+    Set<String>? practiced,
     bool? isRevealed,
   }) =>
       FlashcardState(
         queue: queue ?? this.queue,
         total: total,
         knew: knew ?? this.knew,
-        practised: practised ?? this.practised,
+        practiced: practiced ?? this.practiced,
         isRevealed: isRevealed ?? this.isRevealed,
       );
 }
 
-/// How many cards later a "practise again" card comes back.
-const practiseGap = 5;
+/// How many cards later a "practice again" card comes back.
+const practiceGap = 5;
 
 class FlashcardNotifier extends Notifier<FlashcardState> {
   @override
@@ -109,14 +109,14 @@ class FlashcardNotifier extends Notifier<FlashcardState> {
   }
 
   /// The card comes back a few cards later.
-  void practiseAgain() {
+  void practiceAgain() {
     if (state.isComplete) return;
     final card = state.queue.first;
     final rest = state.queue.sublist(1);
-    final at = min(practiseGap, rest.length);
+    final at = min(practiceGap, rest.length);
     state = state.copyWith(
       queue: [...rest.sublist(0, at), card, ...rest.sublist(at)],
-      practised: {...state.practised, card.isoCode},
+      practiced: {...state.practiced, card.isoCode},
       isRevealed: false,
     );
     _persist();

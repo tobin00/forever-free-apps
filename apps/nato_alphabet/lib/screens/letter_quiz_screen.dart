@@ -191,7 +191,7 @@ class _CardView extends ConsumerWidget {
         right: false,
         icon: Icons.replay_circle_filled,
         title: 'Not this time',
-        message: '$letter is ${entry.word}. Practise it again soon.',
+        message: '$letter is ${entry.word}. Practice it again soon.',
       );
     } else {
       check = const SizedBox.shrink(key: ValueKey('none'));

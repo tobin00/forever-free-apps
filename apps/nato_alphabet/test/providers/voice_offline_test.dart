@@ -9,7 +9,7 @@ import '../support/container.dart';
 
 const _channel = MethodChannel('plugin.csdcorp.com/speech_to_text');
 
-/// Fakes an iPhone that can't recognise speech offline: `listen` with
+/// Fakes an iPhone that can't recognize speech offline: `listen` with
 /// onDevice fails the way the plugin reports it, and works without.
 List<Map<Object?, Object?>> fakeIphoneWithoutOfflineSpeech() {
   final listens = <Map<Object?, Object?>>[];
@@ -77,7 +77,7 @@ void main() {
     expect(c.read(voiceQuizProvider).status, VoiceQuizStatus.listening);
   });
 
-  test('recognises the plugin errors that mean no offline speech', () {
+  test('recognizes the plugin errors that mean no offline speech', () {
     expect(
         isOfflineUnsupported(ListenFailedException(
             'on device recognition is not supported on this device')),

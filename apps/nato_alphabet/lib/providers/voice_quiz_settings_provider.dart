@@ -24,7 +24,7 @@ final voiceQuizEnabledProvider =
 const _kVoiceOnlineKey = 'voice_online_allowed';
 
 /// Whether the voice quiz may use the phone's online speech service (Apple's
-/// or Google's) on phones that can't recognise speech offline. Off until the
+/// or Google's) on phones that can't recognize speech offline. Off until the
 /// learner chooses it, because the spoken word then leaves the phone.
 class VoiceOnlineNotifier extends Notifier<bool> {
   @override

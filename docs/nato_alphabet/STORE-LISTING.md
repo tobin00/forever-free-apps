@@ -28,7 +28,7 @@ Learn the NATO phonetic alphabet, the code words used on radios and phone lines 
 
 Say the Alphabet teaches it the way radio operators learn it: see a letter, say the word, check yourself, and come back tomorrow.
 
-FOUR WAYS TO PRACTISE
+FOUR WAYS TO PRACTICE
 • Flashcards: a letter appears, you say its code word, then reveal it. Mark "Knew it" or "Not yet".
 • Spell a word: spell real English words in code, letter by letter, and hear the spelling read back.
 • Say it out loud: say the code word into the microphone and the app checks you. Optional, and nothing is recorded or kept.
@@ -37,7 +37,7 @@ FOUR WAYS TO PRACTISE
 WATCH IT STICK
 • Letters you know: get a letter right three times in a row, in three different rounds, and it's yours.
 • A day streak, and today's word: the same word for everyone, every day.
-• Results after every round, with your score, the letters to practise next and a logbook card you can share.
+• Results after every round, with your score, the letters to practice next and a logbook card you can share.
 
 MADE TO BE TRUSTED
 • Completely free: no ads, no subscriptions, no in-app purchases
@@ -45,7 +45,7 @@ MADE TO BE TRUSTED
 • Collects no data: no accounts, no tracking, no analytics. Your progress stays on your phone.
 • Light and dark, phones and tablets, large text and screen readers
 
-Useful for pilots, ham radio operators, call centres, the military, scouts, or anyone who has ever had to spell their name over the phone.
+Useful for pilots, ham radio operators, call centers, the military, scouts, or anyone who has ever had to spell their name over the phone.
 
 Say the Alphabet is part of Forever Free, a small collection of useful apps made in the spirit of early internet shareware. No tricks, just a good tool made with care.
 ```
@@ -64,7 +64,7 @@ guide, Test preparation).
 
 **App content:** unchanged from the v1 closed test (no ads, no data
 collected or shared, no sign-in). The microphone is optional and only for
-the voice quiz; speech is recognised on the phone, or by the phone's own
+the voice quiz; speech is recognized on the phone, or by the phone's own
 speech service if the learner turns on online recognition.
 
 ---

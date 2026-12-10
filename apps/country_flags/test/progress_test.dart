@@ -106,13 +106,13 @@ void main() {
   });
 
   group('flashcards', () {
-    test('knew-it cards leave; practise cards come back later', () {
+    test('knew-it cards leave; practice cards come back later', () {
       final n = container.read(flashcardProvider.notifier);
       final first = container.read(flashcardProvider).currentCountry;
-      n.practiseAgain();
+      n.practiceAgain();
       final s = container.read(flashcardProvider);
-      expect(s.queue.indexOf(first), practiseGap);
-      expect(s.practised, {first.isoCode});
+      expect(s.queue.indexOf(first), practiceGap);
+      expect(s.practiced, {first.isoCode});
       n.knewIt();
       expect(container.read(flashcardProvider).knew, 1);
       expect(container.read(flashcardProvider).queue.length, s.total - 1);

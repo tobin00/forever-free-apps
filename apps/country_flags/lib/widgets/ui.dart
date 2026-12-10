@@ -266,7 +266,7 @@ class _DashedBorder extends CustomPainter {
   bool shouldRepaint(_DashedBorder old) => old.color != color;
 }
 
-/// The page body, capped at a readable width and centred on tablets.
+/// The page body, capped at a readable width and centered on tablets.
 class PageWidth extends StatelessWidget {
   final Widget child;
   final double maxWidth;

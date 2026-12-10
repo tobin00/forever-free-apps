@@ -3,7 +3,7 @@
 //
 // Derived from mledoze/countries (https://github.com/mledoze/countries),
 // Open Database License (ODbL) 1.0; this file is available under the same
-// licence. Regenerate rather than hand-edit.
+// license. Regenerate rather than hand-edit.
 
 class CountryGeo {
   final double lat;

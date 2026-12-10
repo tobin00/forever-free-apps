@@ -33,7 +33,7 @@ class FlashcardScreen extends ConsumerWidget {
               child: ScreenTopBar(
                 onClose: () => context.go('/'),
                 middle: Semantics(
-                  label: 'Still practising ${state.stillPractising}, known ${state.knew}',
+                  label: 'Still practicing ${state.stillPracticing}, known ${state.knew}',
                   child: ExcludeSemantics(
                     child: Wrap(
                       alignment: WrapAlignment.center,
@@ -42,8 +42,8 @@ class FlashcardScreen extends ConsumerWidget {
                       children: [
                         Text(
                           p.isArcade
-                              ? 'PRACTISING ${state.stillPractising}'
-                              : 'Still practising: ${state.stillPractising}',
+                              ? 'PRACTICING ${state.stillPracticing}'
+                              : 'Still practicing: ${state.stillPracticing}',
                           style: p.isArcade ? p.eyebrow() : p.body(15, color: p.muted, weight: FontWeight.w600),
                         ),
                         Text(
@@ -66,9 +66,9 @@ class FlashcardScreen extends ConsumerWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 560, maxHeight: 860),
                     child: _SwipeCard(
-                      key: ValueKey('${country.isoCode}-${state.knew}-${state.queue.length}-${state.practised.length}'),
+                      key: ValueKey('${country.isoCode}-${state.knew}-${state.queue.length}-${state.practiced.length}'),
                       onKnew: notifier.knewIt,
-                      onPractise: notifier.practiseAgain,
+                      onPractice: notifier.practiceAgain,
                       child: _FlipCard(
                         revealed: state.isRevealed,
                         onFlip: notifier.flip,
@@ -87,7 +87,7 @@ class FlashcardScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Swipe left to practise again, right if you knew it',
+                      'Swipe left to practice again, right if you knew it',
                       textAlign: TextAlign.center,
                       style: p.body(13, color: p.muted),
                     ),
@@ -96,11 +96,11 @@ class FlashcardScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: BigButton(
-                            label: 'Practise again',
+                            label: 'Practice again',
                             outlined: true,
                             color: p.secondary,
                             icon: Icons.arrow_back_rounded,
-                            onPressed: notifier.practiseAgain,
+                            onPressed: notifier.practiceAgain,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -126,13 +126,13 @@ class FlashcardScreen extends ConsumerWidget {
 }
 
 /// Follows a horizontal drag and, past a threshold, calls [onKnew] (right)
-/// or [onPractise] (left).
+/// or [onPractice] (left).
 class _SwipeCard extends StatefulWidget {
   final Widget child;
   final VoidCallback onKnew;
-  final VoidCallback onPractise;
+  final VoidCallback onPractice;
 
-  const _SwipeCard({super.key, required this.child, required this.onKnew, required this.onPractise});
+  const _SwipeCard({super.key, required this.child, required this.onKnew, required this.onPractice});
 
   @override
   State<_SwipeCard> createState() => _SwipeCardState();
@@ -152,7 +152,7 @@ class _SwipeCardState extends State<_SwipeCard> {
         if (_dx > w * 0.3 || v > 900) {
           widget.onKnew();
         } else if (_dx < -w * 0.3 || v < -900) {
-          widget.onPractise();
+          widget.onPractice();
         } else {
           setState(() => _dx = 0);
         }
@@ -324,7 +324,7 @@ class _DeckDone extends StatelessWidget {
                       textAlign: TextAlign.center, style: p.display(28)),
                   const SizedBox(height: 8),
                   Text(
-                    'You went through all ${state.total} flags and practised ${state.practised.length} of them again.',
+                    'You went through all ${state.total} flags and practiced ${state.practiced.length} of them again.',
                     textAlign: TextAlign.center,
                     style: p.body(15, color: p.muted),
                   ),

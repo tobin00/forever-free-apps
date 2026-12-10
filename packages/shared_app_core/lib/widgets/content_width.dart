@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 /// Keeps a screen's content at a readable width on tablets and in landscape:
-/// full width on phones, centred and capped at [maxWidth] on wider screens.
+/// full width on phones, centered and capped at [maxWidth] on wider screens.
 /// The child still fills the available height.
 class ContentWidth extends StatelessWidget {
   final Widget child;

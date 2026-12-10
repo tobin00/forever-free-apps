@@ -22,6 +22,6 @@ flutter:
   uses-material-design: true
   # Bundled so google_fonts never downloads them: the apps promise no network
   # use. Exactly the files google_fonts would fetch (checked by SHA-256), named
-  # as it expects. OFL licence texts alongside.
+  # as it expects. OFL license texts alongside.
   assets:
     - assets/google_fonts/

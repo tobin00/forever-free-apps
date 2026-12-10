@@ -397,7 +397,7 @@ class SelfCheckButton extends StatelessWidget {
   }
 }
 
-/// Right or wrong, said with an icon and words as well as colour. Read out
+/// Right or wrong, said with an icon and words as well as color. Read out
 /// by screen readers as soon as it appears.
 class FeedbackBanner extends StatelessWidget {
   final bool right;
@@ -486,7 +486,7 @@ class LetterBadge extends StatelessWidget {
   }
 }
 
-/// The page body, capped at a readable width and centred on tablets.
+/// The page body, capped at a readable width and centered on tablets.
 class PageWidth extends StatelessWidget {
   final Widget child;
   final double maxWidth;
@@ -558,10 +558,10 @@ class _CelebrationState extends State<Celebration>
 
 class _ConfettiPainter extends CustomPainter {
   final double t;
-  final List<Color> colours;
+  final List<Color> colors;
   final int seed;
 
-  _ConfettiPainter(this.t, this.colours, this.seed);
+  _ConfettiPainter(this.t, this.colors, this.seed);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -574,7 +574,7 @@ class _ConfettiPainter extends CustomPainter {
       final local = ((t - delay) / (1 - delay)).clamp(0.0, 1.0);
       if (local <= 0) continue;
       final y = -20 + Curves.easeIn.transform(local) * (size.height + 40);
-      paint.color = colours[i % colours.length]
+      paint.color = colors[i % colors.length]
           .withValues(alpha: local > 0.85 ? (1 - local) / 0.15 : 1);
       canvas.save();
       canvas.translate(x + sin(local * 8 + i) * 12, y);

@@ -1,5 +1,5 @@
 """Draws the Say the Alphabet launcher icon: a telegram slip with an airmail
-edge, a big "A" and its code word, in the Field Notes colours.
+edge, a big "A" and its code word, in the Field Notes colors.
 
 Run from apps/nato_alphabet:  python assets/icon/source/make_icon.py
 Writes assets/icon/icon.png (full bleed, for iOS and legacy Android),
@@ -37,10 +37,10 @@ def card(scale: float, mono: bool = False) -> Image.Image:
     stripes = Image.new("RGBA", (w, band), (0, 0, 0, 0))
     sd = ImageDraw.Draw(stripes)
     step = int(w * 0.085)
-    colours = [TERRACOTTA, None, TEAL, None]
+    colors = [TERRACOTTA, None, TEAL, None]
     x, i = -band, 0
     while x < w + band:
-        c = colours[i % 4]
+        c = colors[i % 4]
         if c is not None:
             sd.polygon([(x, band), (x + step, band), (x + step + band, 0), (x + band, 0)],
                        fill=(0, 0, 0, 0) if mono else c + (255,))
@@ -59,7 +59,7 @@ def card(scale: float, mono: bool = False) -> Image.Image:
         smd = ImageDraw.Draw(stripe_mask)
         x, i = -band, 0
         while x < w + band:
-            if colours[i % 4] is not None:
+            if colors[i % 4] is not None:
                 smd.polygon([(x, band), (x + step, band), (x + step + band, 0), (x + band, 0)], fill=255)
             x += step
             i += 1
@@ -71,14 +71,14 @@ def card(scale: float, mono: bool = False) -> Image.Image:
     word_font = ImageFont.truetype(str(FONTS / "CourierPrime-Bold.ttf"), int(h * 0.12))
     cx = w / 2
     # Letters drawn as cut-outs on the monochrome card.
-    def text(xy, s, font, colour, anchor):
+    def text(xy, s, font, color, anchor):
         if mono:
             m = Image.new("L", (w, h), 0)
             ImageDraw.Draw(m).text(xy, s, font=font, fill=255, anchor=anchor)
             a = layer.split()[3]
             layer.putalpha(Image.composite(Image.new("L", (w, h), 0), a, m))
         else:
-            d.text(xy, s, font=font, fill=colour, anchor=anchor)
+            d.text(xy, s, font=font, fill=color, anchor=anchor)
 
     text((cx, band + (h - band) * 0.47), "A", letter_font, TEAL, "mm")
     # "ALFA", letter-spaced like teleprinter tape.
@@ -123,7 +123,7 @@ def main() -> None:
     save(full, "icon.png", rgb=True)
 
     # Adaptive foreground: smaller, so the slip stays inside the 66% safe
-    # circle every launcher mask keeps. The background colour is teal.
+    # circle every launcher mask keeps. The background color is teal.
     c = card(0.66)
     fg = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     fg.alpha_composite(shadow(c))

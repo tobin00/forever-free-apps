@@ -3,15 +3,15 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// One colour of a flag and what it stands for.
-class FlagColour {
+/// One color of a flag and what it stands for.
+class FlagColor {
   final String name;
   final String meaning;
 
-  /// Approximate sRGB colour for a swatch, or null.
+  /// Approximate sRGB color for a swatch, or null.
   final int? argb;
 
-  const FlagColour({required this.name, required this.meaning, this.argb});
+  const FlagColor({required this.name, required this.meaning, this.argb});
 }
 
 /// One emblem on a flag (a star, crescent, seal…) and what it stands for.
@@ -27,7 +27,7 @@ class FlagHistory {
   final int? adoptedYear;
   final String? capital;
   final String story;
-  final List<FlagColour> colours;
+  final List<FlagColor> colors;
   final List<FlagSymbol> symbols;
   final String? funFact;
   final String? disputed;
@@ -37,7 +37,7 @@ class FlagHistory {
     this.adoptedYear,
     this.capital,
     required this.story,
-    this.colours = const [],
+    this.colors = const [],
     this.symbols = const [],
     this.funFact,
     this.disputed,
@@ -60,10 +60,10 @@ class FlagHistory {
       adoptedYear: (j['adoptedYear'] as num?)?.toInt(),
       capital: str('capital'),
       story: str('story') ?? '',
-      colours: [
-        for (final c in (j['colours'] as List?) ?? const [])
+      colors: [
+        for (final c in (j['colors'] as List?) ?? const [])
           if (c is Map)
-            FlagColour(
+            FlagColor(
               name: '${c['name'] ?? ''}',
               meaning: '${c['meaning'] ?? ''}',
               argb: hex(c['hex']),

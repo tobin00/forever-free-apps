@@ -209,7 +209,7 @@ class _DayDot extends StatelessWidget {
     final name = _weekdays[day.weekday - 1];
     return Semantics(
       label:
-          '$name: ${played ? 'practised' : 'not practised'}${isToday ? ', today' : ''}',
+          '$name: ${played ? 'practiced' : 'not practiced'}${isToday ? ', today' : ''}',
       excludeSemantics: true,
       child: Column(
         children: [

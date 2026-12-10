@@ -194,7 +194,7 @@ class _PermissionDeniedView extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'To use the voice quiz, allow microphone and speech recognition access for '
-                '$appName in your phone’s Settings, then come back. Or practise with the '
+                '$appName in your phone’s Settings, then come back. Or practice with the '
                 'flashcards instead.',
                 style: p.body(15),
                 textAlign: TextAlign.center,
@@ -212,7 +212,7 @@ class _PermissionDeniedView extends StatelessWidget {
   }
 }
 
-/// Shown on phones that can't recognise speech offline. The online speech
+/// Shown on phones that can't recognize speech offline. The online speech
 /// service is the learner's choice, as the spoken word leaves the phone.
 class _OfflineUnavailableView extends StatelessWidget {
   final VoidCallback onUseOnline;
@@ -240,9 +240,9 @@ class _OfflineUnavailableView extends StatelessWidget {
                   style: p.display(24), textAlign: TextAlign.center),
               const SizedBox(height: 12),
               Text(
-                'This phone can’t recognise speech without the internet. The voice quiz '
+                'This phone can’t recognize speech without the internet. The voice quiz '
                 'can use $service online speech service instead: each word you say is '
-                'sent to it to be recognised. $appName itself keeps nothing.',
+                'sent to it to be recognized. $appName itself keeps nothing.',
                 style: p.body(15),
                 textAlign: TextAlign.center,
               ),

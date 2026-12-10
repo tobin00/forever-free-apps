@@ -28,7 +28,7 @@ class FieldPalette extends ThemeExtension<FieldPalette> {
   final Color primary;
   final Color onPrimary;
 
-  /// Work: terracotta. Rest: teal. Each has a solid colour for rings and
+  /// Work: terracotta. Rest: teal. Each has a solid color for rings and
   /// buttons, the text on it, and a tint for the running screen's background.
   final Color work;
   final Color onWork;

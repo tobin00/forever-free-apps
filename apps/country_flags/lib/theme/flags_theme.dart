@@ -12,7 +12,7 @@ enum AppStyle {
   const AppStyle(this.label, this.description);
 }
 
-/// Every colour and style choice a screen needs, for the current look and
+/// Every color and style choice a screen needs, for the current look and
 /// brightness. Read it with `context.palette`.
 @immutable
 class FlagsPalette extends ThemeExtension<FlagsPalette> {
@@ -26,7 +26,7 @@ class FlagsPalette extends ThemeExtension<FlagsPalette> {
   final Color muted;
   final Color line;
 
-  /// The main action colour (buttons, progress) and the text on it.
+  /// The main action color (buttons, progress) and the text on it.
   final Color primary;
   final Color onPrimary;
 

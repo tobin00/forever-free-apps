@@ -119,7 +119,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A small preview of a look, drawn in that look's own colours.
+/// A small preview of a look, drawn in that look's own colors.
 class _StyleCard extends StatelessWidget {
   final AppStyle style;
   final bool selected;

@@ -5,7 +5,7 @@ import '../models/country.dart';
 import '../theme/flags_theme.dart';
 
 /// Everything we know about a country's flag: capital, year adopted, the
-/// story, what the colours and symbols mean, and a fun fact. Used on the back
+/// story, what the colors and symbols mean, and a fun fact. Used on the back
 /// of a flashcard and on the flag page.
 class FlagFacts extends StatelessWidget {
   final Country country;
@@ -60,9 +60,9 @@ class FlagFacts extends StatelessWidget {
     children.add(const SizedBox(height: 12));
     children.add(Text(h.story, style: p.body(15, height: 1.55)));
 
-    if (h.colours.isNotEmpty) {
-      children.add(section('The colours'));
-      for (final c in h.colours) {
+    if (h.colors.isNotEmpty) {
+      children.add(section('The colors'));
+      for (final c in h.colors) {
         children.add(Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(

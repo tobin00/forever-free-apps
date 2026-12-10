@@ -33,7 +33,7 @@
   5. Quiz — Typing
   6. Quiz — Custom
   7. List of All Flags
-- "Quiz — Mistakes" button is visually greyed out and non-tappable when the mistakes list is empty
+- "Quiz — Mistakes" button is visually grayed out and non-tappable when the mistakes list is empty
 - All other buttons are always enabled
 
 **Priority:** Must-have
@@ -86,7 +86,7 @@
   - **Name mode:** Country name displayed at top; 4 cards below with flag image options
 - Exactly one answer is correct per question; the other 3 are plausible distractors
 - Answer cards are light blue (Surface/card color) before selection
-- "Next" button at the bottom is greyed out and disabled until an answer is selected or a wrong answer is tapped
+- "Next" button at the bottom is grayed out and disabled until an answer is selected or a wrong answer is tapped
 - **Correct answer behavior:** Selected card turns green immediately; quiz auto-advances after a short delay (or user taps "Next" which becomes enabled)
 - **Wrong answer behavior:** Selected card turns red; correct answer card turns green; "Next" button turns amber/yellow and becomes tappable
 - Progress bar at the top fills left to right as questions are completed
@@ -123,7 +123,7 @@
 - Question pool is the persistent Mistakes list only
 - When a country is answered correctly, it is immediately removed from the Mistakes list
 - When a country is answered incorrectly, it stays on the Mistakes list
-- If the Mistakes list is empty, the "Quiz — Mistakes" button on Home is greyed out
+- If the Mistakes list is empty, the "Quiz — Mistakes" button on Home is grayed out
 - Session ends when all countries in the Mistakes list have been answered correctly (or user quits)
 - Results screen shown on completion
 
@@ -300,7 +300,7 @@
 4. Each correct answer removes that country from the mistakes list in real time
 5. Quiz ends when all mistakes are cleared (or user quits)
 6. **Quiz Results** → user taps "Return to Main Menu"
-7. If all mistakes were cleared: "Quiz — Mistakes" is now greyed out on Home
+7. If all mistakes were cleared: "Quiz — Mistakes" is now grayed out on Home
 
 ### Flow 4: Home → Tricky Flags Quiz
 
@@ -365,7 +365,7 @@
 
 | ID | Test | Expected Result |
 |----|------|-----------------|
-| T-H01 | Launch app with no mistakes saved | Home shows; "Quiz — Mistakes" button is greyed out |
+| T-H01 | Launch app with no mistakes saved | Home shows; "Quiz — Mistakes" button is grayed out |
 | T-H02 | Launch app with mistakes saved | "Quiz — Mistakes" button is active and tappable |
 | T-H03 | Tap each of the 6 mode buttons | Each navigates to the correct screen |
 | T-H04 | Tap gear icon | Settings screen opens |
@@ -376,7 +376,7 @@
 
 | ID | Test | Expected Result |
 |----|------|-----------------|
-| T-MC01 | Start quiz | First question loads; 4 answer cards shown; "Next" greyed out |
+| T-MC01 | Start quiz | First question loads; 4 answer cards shown; "Next" grayed out |
 | T-MC02 | Tap correct answer | Card turns green; quiz advances (or "Next" activates) |
 | T-MC03 | Tap wrong answer | Tapped card turns red; correct card turns green; "Next" turns amber |
 | T-MC04 | Complete all ~195 questions | Results screen shown with correct right/wrong totals |
@@ -407,8 +407,8 @@
 | T-MQ01 | Start Mistakes quiz | Only countries from mistakes list appear |
 | T-MQ02 | Get a question right | Country removed from mistakes list immediately |
 | T-MQ03 | Get a question wrong | Country remains in mistakes list |
-| T-MQ04 | Clear all mistakes | Quiz ends; Results shown; Mistakes button greyed out on Home |
-| T-MQ05 | Tap Mistakes button when empty | Button is non-interactive (greyed out) |
+| T-MQ04 | Clear all mistakes | Quiz ends; Results shown; Mistakes button grayed out on Home |
+| T-MQ05 | Tap Mistakes button when empty | Button is non-interactive (grayed out) |
 
 ### Tricky Flags Quiz
 

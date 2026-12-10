@@ -1,5 +1,5 @@
 name: nato_alphabet
-description: Forever Free Say the Alphabet — learn and practise the NATO phonetic alphabet, free and offline.
+description: Forever Free Say the Alphabet — learn and practice the NATO phonetic alphabet, free and offline.
 publish_to: 'none'
 version: 2.0.0+4
 
@@ -47,5 +47,5 @@ flutter:
     - assets/audio/
     # Bundled so google_fonts never downloads them: the app promises no network
     # use. Exactly the files google_fonts would fetch (checked by SHA-256),
-    # named as it expects; OFL licence texts alongside.
+    # named as it expects; OFL license texts alongside.
     - assets/google_fonts/

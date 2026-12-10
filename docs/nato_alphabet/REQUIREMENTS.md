@@ -8,7 +8,7 @@ package name are unchanged, so store listings and installs carry over.
 
 ## App Summary
 
-**One-line description:** A free, ad-free app to learn and practise the NATO
+**One-line description:** A free, ad-free app to learn and practice the NATO
 phonetic alphabet, offline.
 
 **Target user:** Anyone who needs to spell things clearly over the phone or
@@ -72,13 +72,13 @@ next.
   that (some iPhones; iOS refuses outright), the screen says so and offers
   "Use online recognition" (Apple's or the phone's speech service hears each
   answer) or the flashcards. The choice is saved, and Settings shows a switch
-  to turn it off again. Android already falls back to its usual recogniser by
+  to turn it off again. Android already falls back to its usual recognizer by
   itself, preferring offline.
 
 ### US-6: Results
 - A score ring and a headline ("Loud and clear.", "Coming through.", "Static on
   the line."), the day streak, new letters known and the total known.
-- "Newly known" letters and "Practise these next".
+- "Newly known" letters and "Practice these next".
 - A share card (a logbook entry) made on the phone and shared as an image;
   nothing is uploaded.
 - "Go again" and "Back to home".
@@ -105,7 +105,7 @@ next.
 - Usable with system text at 200%: nothing overflows, clips or breaks a word
   in the middle (long words shrink to fit instead).
 - Touch targets at least 48×48dp.
-- Right and wrong always come with an icon and words, not colour alone.
+- Right and wrong always come with an icon and words, not color alone.
 - Animations (reveal, confetti, score ring) respect "reduce motion".
 
 ---

@@ -50,7 +50,7 @@ final runClockProvider = Provider<Duration Function()>((ref) {
   return () => watch.elapsed;
 });
 
-/// What each phase says. Work and Rest differ in colour, icon and words.
+/// What each phase says. Work and Rest differ in color, icon and words.
 String phaseWord(Phase p) => p == Phase.work ? 'Work' : 'Rest';
 String phaseSub(Phase p) => p == Phase.work ? 'Keep going' : 'Catch your breath';
 
@@ -404,7 +404,7 @@ class _Dial extends StatelessWidget {
       ],
     );
 
-    final centre = Column(mainAxisSize: MainAxisSize.min, children: [
+    final center = Column(mainAxisSize: MainAxisSize.min, children: [
       FittedBox(
         child: Text(
           remaining,
@@ -416,13 +416,13 @@ class _Dial extends StatelessWidget {
     ]);
 
     final Widget face = style == DialStyle.big
-        ? Padding(padding: const EdgeInsets.all(8), child: Center(child: centre))
+        ? Padding(padding: const EdgeInsets.all(8), child: Center(child: center))
         : CustomPaint(
             painter: _DialPainter(snap: snap, palette: p),
             child: LayoutBuilder(
               builder: (context, box) => Padding(
                 padding: EdgeInsets.all(box.maxWidth * 0.22),
-                child: Center(child: centre),
+                child: Center(child: center),
               ),
             ),
           );

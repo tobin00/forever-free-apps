@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/flags_theme.dart';
 
 /// A short burst for a right answer: falling confetti in Atlas, rays from the
-/// centre in Arcade. Draws nothing when the system asks for reduced motion.
+/// center in Arcade. Draws nothing when the system asks for reduced motion.
 /// Give it a new [key] to play it again.
 class Celebration extends StatefulWidget {
   const Celebration({super.key});
@@ -65,16 +65,16 @@ class _BurstPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (t <= 0 || t >= 1) return;
     final rng = Random(seed);
-    final colours = p.regions.values.toList();
+    final colors = p.regions.values.toList();
     final paint = Paint();
     if (p.isArcade) {
-      final centre = Offset(size.width / 2, size.height * 0.42);
+      final center = Offset(size.width / 2, size.height * 0.42);
       final e = Curves.easeOutCubic.transform(t);
       for (var i = 0; i < 18; i++) {
         final a = i / 18 * 2 * pi + rng.nextDouble() * 0.2;
         final d = 30 + e * (140 + rng.nextDouble() * 80);
-        paint.color = colours[i % colours.length].withValues(alpha: 1 - t);
-        final o = centre + Offset(cos(a), sin(a)) * d;
+        paint.color = colors[i % colors.length].withValues(alpha: 1 - t);
+        final o = center + Offset(cos(a), sin(a)) * d;
         canvas.save();
         canvas.translate(o.dx, o.dy);
         canvas.rotate(a + t * 3);
@@ -92,7 +92,7 @@ class _BurstPainter extends CustomPainter {
         final local = ((t - delay) / (1 - delay)).clamp(0.0, 1.0);
         if (local <= 0) continue;
         final y = -20 + Curves.easeIn.transform(local) * (size.height + 40);
-        paint.color = colours[i % colours.length]
+        paint.color = colors[i % colors.length]
             .withValues(alpha: local > 0.85 ? (1 - local) / 0.15 : 1);
         canvas.save();
         canvas.translate(x + sin(local * 8 + i) * 12, y);

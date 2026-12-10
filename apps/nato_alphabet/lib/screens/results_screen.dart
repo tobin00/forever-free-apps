@@ -87,7 +87,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               mimeType: 'image/png', name: 'say-the-alphabet.png')
         ],
         text:
-            'I practised the NATO alphabet with $appName, a free app with no ads.',
+            'I practiced the NATO alphabet with $appName, a free app with no ads.',
         sharePositionOrigin: origin,
       ));
     } catch (_) {
@@ -218,7 +218,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                   ],
                   if (r.misses.isNotEmpty) ...[
                     const SizedBox(height: 18),
-                    Text('PRACTISE THESE NEXT', style: p.eyebrow()),
+                    Text('PRACTICE THESE NEXT', style: p.eyebrow()),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -457,7 +457,7 @@ class _RingPainter extends CustomPainter {
 }
 
 /// The picture that is shared: a logbook page in the light Field Notes
-/// colours, the same in light and dark mode. Its text ignores the system text
+/// colors, the same in light and dark mode. Its text ignores the system text
 /// size so the picture always fits together.
 class _ShareCard extends StatelessWidget {
   final RoundResult result;

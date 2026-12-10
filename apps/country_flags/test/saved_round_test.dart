@@ -126,28 +126,28 @@ void main() {
   });
 
   group('flashcards', () {
-    test('still practising counts down and known counts up', () {
+    test('still practicing counts down and known counts up', () {
       final n = container.read(flashcardProvider.notifier);
-      expect(container.read(flashcardProvider).stillPractising, 197);
-      n.practiseAgain();
-      expect(container.read(flashcardProvider).stillPractising, 197);
+      expect(container.read(flashcardProvider).stillPracticing, 197);
+      n.practiceAgain();
+      expect(container.read(flashcardProvider).stillPracticing, 197);
       expect(container.read(flashcardProvider).knew, 0);
       n.knewIt();
-      expect(container.read(flashcardProvider).stillPractising, 196);
+      expect(container.read(flashcardProvider).stillPracticing, 196);
       expect(container.read(flashcardProvider).knew, 1);
     });
 
     test('the deck saves and restores', () async {
       final n = container.read(flashcardProvider.notifier);
       n.knewIt();
-      n.practiseAgain();
+      n.practiceAgain();
       await settle();
       final live = container.read(flashcardProvider);
       final restored =
           FlashcardState.fromJson((await SavedQuizStore.load(SavedQuizStore.flashcards))!);
       expect(restored.knew, 1);
-      expect(restored.stillPractising, 196);
-      expect(restored.practised, live.practised);
+      expect(restored.stillPracticing, 196);
+      expect(restored.practiced, live.practiced);
       expect([for (final c in restored.queue) c.isoCode],
           [for (final c in live.queue) c.isoCode]);
     });

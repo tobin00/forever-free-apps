@@ -32,9 +32,9 @@ def font(name, size):
 
 def stripes(d, y, w, h):
     step, x, i = 26 * K, -h, 0
-    colours = [TERRACOTTA, None, TEAL, None]
+    colors = [TERRACOTTA, None, TEAL, None]
     while x < w + h:
-        c = colours[i % 4]
+        c = colors[i % 4]
         if c:
             d.polygon([(x, y + h), (x + step, y + h), (x + step + h, y), (x + h, y)], fill=c)
         x += step

@@ -331,7 +331,7 @@ choices in what the store shows.
 ### B1. Names
 
 1. **Brief.** Ask the owner what each app should feel like, who it's for
-   (pilots, radio amateurs, travellers, geography fans, kids?), and what
+   (pilots, radio amateurs, travelers, geography fans, kids?), and what
    Forever Free means for the brand. Tiki Torch's tone is a reference:
    warm, playful, specific.
 2. **Shortlist.** Propose 10–15 names per app across a few directions
@@ -353,11 +353,11 @@ choices in what the store shows.
 
 1. **Audit the current screens.** Take screenshots of every screen and list
    what feels dated, cramped or inconsistent.
-2. **Two or three design directions per app**, each with a colour palette,
+2. **Two or three design directions per app**, each with a color palette,
    typography, an icon concept and a mock home screen plus one quiz screen.
    Show them as HTML mockups in an Artifact so the owner can compare them on
    a phone. Give each direction a name and a sentence of reasoning. Keep both
-   apps in one recognisable Forever Free family unless the owner wants
+   apps in one recognizable Forever Free family unless the owner wants
    otherwise.
 3. **Icons and art.**
    - Write detailed prompts for the owner's image generator, or draw vector
@@ -370,7 +370,7 @@ choices in what the store shows.
    - Implement the chosen direction in Flutter, through `shared_app_core`
      for anything both apps share.
    - Keep the apps offline, accessible (semantic labels, 48dp targets,
-     large-text safe, no information by colour alone) and correct in light
+     large-text safe, no information by color alone) and correct in light
      and dark mode.
    - Run `flutter test` before every commit.
 5. **Review on devices.** Ship builds to Play internal testing and TestFlight.
@@ -490,7 +490,7 @@ default.
     upload key reset.
 - **Stage 2, fonts — Done (2026-12-04).** The five weights the theme uses
   (Nunito Bold, Sora SemiBold, Inter Regular/Medium/SemiBold) are bundled in
-  `packages/shared_app_core/assets/google_fonts/` with their OFL licences.
+  `packages/shared_app_core/assets/google_fonts/` with their OFL licenses.
   The owner approved the download. They were fetched from `fonts.gstatic.com`
   and match google_fonts 9.0.0's SHA-256 hashes. `AppTypography.buildTextTheme`
   sets `GoogleFonts.config.allowRuntimeFetching = false`. A test checks
@@ -577,7 +577,7 @@ default.
   - Built: Atlas/Arcade themes (`lib/theme/flags_theme.dart`, bundled
     Fraunces, Bungee, Sora and Inter weights checked by SHA-256), new home
     with the flag passport (a dot per country at its real place, filled with
-    its continent's colour once mastered; `lib/data/country_geo.dart`, from
+    its continent's color once mastered; `lib/data/country_geo.dart`, from
     mledoze/countries, ODbL), the daily set of 10 (same for everyone each
     day, offline), the day streak, restyled quizzes and results, flashcards
     that flip and swipe, a flag page from the A to Z list, Settings with the
@@ -614,7 +614,7 @@ default.
 - **Part B, new icon and App Store listing (2026-12-05).**
   - New globe-and-flag icon from the owner's ChatGPT art (4bef60f): source
     files in `apps/country_flags/assets/icon/source/`; adaptive foreground
-    recentred inside the safe zone, cream background #F2E7D4, monochrome
+    recentered inside the safe zone, cream background #F2E7D4, monochrome
     layer for themed icons. flutter_launcher_icons also rewrites
     `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` in
     `project.pbxproj` to `AppIcon`: a known bug, so that change is reverted.

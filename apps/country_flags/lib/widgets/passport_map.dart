@@ -8,7 +8,7 @@ import '../providers/progress_provider.dart';
 import '../theme/flags_theme.dart';
 
 /// The world as one dot per country, at its real place and sized by its area.
-/// A dot fills with its continent's colour once that flag is mastered, so the
+/// A dot fills with its continent's color once that flag is mastered, so the
 /// map fills in as the passport does.
 class PassportMap extends StatelessWidget {
   final ProgressState progress;
@@ -50,7 +50,7 @@ class _MapPainter extends CustomPainter {
   _MapPainter(this.progress, this.p);
 
   // Biggest first, so small countries stay visible on top of their
-  // neighbours.
+  // neighbors.
   static final List<String> _order = [
     for (final c in CountriesData.all) c.isoCode,
   ]..sort((a, b) =>

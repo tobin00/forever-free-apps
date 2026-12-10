@@ -30,7 +30,7 @@ BUILD A WORKOUT IN SECONDS
 
 EASY TO FOLLOW MID-WORKOUT
 • A big dial you can read from across the room, with a second ring for the whole workout
-• Work and rest look different: colour, icon and words all change, so you never have to guess
+• Work and rest look different: color, icon and words all change, so you never have to guess
 • 3-2-1 beeps before every change, the last one longer, so you can keep your eyes off the screen
 • See what's next, pause and resume, or end early and see your summary
 • The screen stays on while the timer runs
@@ -88,7 +88,7 @@ All in `store_assets/`:
 - **Icon** (`icon_512.png` and the launcher icons): a cream paper stopwatch
   with printed ticks and a terracotta wedge on teal, from the owner's ChatGPT
   art (2026-12-06). Sources in `apps/interval_timer/assets/icon/source/`;
-  `make_icons.py` there recentres the adaptive foreground inside the safe
+  `make_icons.py` there recenters the adaptive foreground inside the safe
   circle (62% of the canvas) and makes the monochrome layer for themed
   icons; adaptive background #1E5A60. Then `dart run flutter_launcher_icons`
   (and revert its `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`

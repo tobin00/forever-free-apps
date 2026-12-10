@@ -14,7 +14,7 @@ class RoundResult {
   /// Cards in the round (26).
   final int cards;
 
-  /// Letters to practise next, in the order they came up.
+  /// Letters to practice next, in the order they came up.
   final List<String> misses;
 
   /// Letters that became known in this round.

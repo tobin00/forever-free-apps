@@ -15,7 +15,7 @@ class NotesPalette extends ThemeExtension<NotesPalette> {
   final Color muted;
   final Color line;
 
-  /// The main action colour (buttons, progress, letters) and the text on it.
+  /// The main action color (buttons, progress, letters) and the text on it.
   final Color primary;
   final Color onPrimary;
 
@@ -56,7 +56,7 @@ class NotesPalette extends ThemeExtension<NotesPalette> {
   /// Corner radius for the large buttons: pills.
   double get buttonRadius => 28;
 
-  /// A light wash of [c] on the card colour, for feedback panels.
+  /// A light wash of [c] on the card color, for feedback panels.
   Color tint(Color c) =>
       Color.alphaBlend(c.withValues(alpha: isDark ? 0.22 : 0.13), surface);
 

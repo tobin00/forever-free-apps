@@ -152,7 +152,7 @@ String dailyWord(DateTime day) {
       .difference(DateTime.utc(2026, 1, 1))
       .inDays;
   // A fixed stride that shares no factor with typical pool sizes walks the
-  // whole list before repeating, without neighbouring days looking alike.
+  // whole list before repeating, without neighboring days looking alike.
   final i = (daysSinceEpoch * 7919) % pool.length;
   return pool[i < 0 ? i + pool.length : i];
 }

@@ -20,19 +20,19 @@ enum VoiceQuizStatus {
   /// Mic is active, listening for speech.
   listening,
 
-  /// Recognised word matched the expected NATO word.
+  /// Recognized word matched the expected NATO word.
   correct,
 
-  /// Recognised word did not match.
+  /// Recognized word did not match.
   incorrect,
 
-  /// Listening ended with no recognisable speech.
+  /// Listening ended with no recognizable speech.
   noSpeech,
 
   /// Microphone permission was denied.
   permissionDenied,
 
-  /// The phone can't recognise speech offline, and the learner hasn't chosen
+  /// The phone can't recognize speech offline, and the learner hasn't chosen
   /// the online speech service.
   offlineUnavailable,
 }
@@ -42,7 +42,7 @@ class VoiceQuizState {
   final int currentIndex;
   final VoiceQuizStatus status;
 
-  /// The word(s) the recogniser heard — shown on incorrect / correct feedback.
+  /// The word(s) the recognizer heard — shown on incorrect / correct feedback.
   final String? heardWord;
 
   /// The first answer for each letter this round: true when said right.
@@ -115,7 +115,7 @@ class VoiceQuizState {
 }
 
 // ---------------------------------------------------------------------------
-// Recognised-word aliases.
+// Recognized-word aliases.
 // Speech engines often return common English spellings instead of the official
 // NATO spellings (e.g. "alpha" for "alfa", "juliet" for "juliett").
 // ---------------------------------------------------------------------------
@@ -128,7 +128,7 @@ const _aliases = <String, List<String>>{
   'X': ['x-ray', 'x ray', 'xray', 'ex-ray', 'ex ray'],
 };
 
-/// Whether the recogniser's text [heard] says the code word for [letter].
+/// Whether the recognizer's text [heard] says the code word for [letter].
 /// Engines add punctuation and capitals ("Alpha."), and people sometimes say
 /// more than the word ("it's Bravo"), so this compares words, not the whole
 /// phrase.
@@ -151,7 +151,7 @@ bool isVoiceMatch(String letter, String heard) {
   return false;
 }
 
-/// Whether a failed `listen` means the phone can't recognise speech offline.
+/// Whether a failed `listen` means the phone can't recognize speech offline.
 @visibleForTesting
 bool isOfflineUnsupported(Object error) {
   final message = switch (error) {
@@ -181,7 +181,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   }
 
   // -------------------------------------------------------------------------
-  // Initialisation
+  // Initialization
   // -------------------------------------------------------------------------
 
   Future<void> _init() async {
@@ -191,7 +191,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
         onError: _onError,
         onStatus: _onStatus,
       );
-      // The quiz may have been closed while the recogniser started.
+      // The quiz may have been closed while the recognizer started.
       if (!ref.mounted) return;
       if (!available) {
         state = state.copyWith(status: VoiceQuizStatus.permissionDenied);
@@ -217,7 +217,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
         state.copyWith(status: VoiceQuizStatus.listening, clearHeardWord: true);
 
     // Offline recognition keeps the spoken word on the phone. Android falls
-    // back to its usual recogniser by itself; iOS refuses instead, so the
+    // back to its usual recognizer by itself; iOS refuses instead, so the
     // learner is asked before the online service is used.
     final online = ref.read(voiceOnlineAllowedProvider);
     try {
@@ -275,7 +275,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
     if (state.status == VoiceQuizStatus.listening) _speech.cancel();
     final letters = NatoData.entries.map((e) => e.letter).toList()
       ..shuffle(Random());
-    // Keep a blocked microphone, missing offline recognition or a recogniser
+    // Keep a blocked microphone, missing offline recognition or a recognizer
     // still starting up as it is:
     // restarting the round doesn't change either.
     final keep = state.status == VoiceQuizStatus.permissionDenied ||

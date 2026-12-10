@@ -21,7 +21,7 @@ The launcher label is the full name; iOS shortens it on the home screen.
 ```
 Learn the flags of all 197 countries, and the story behind each one. No ads, no tracking, no internet needed.
 
-Every flag has a reason. Flags of the World teaches you to recognise them and tells you why they look the way they do: when each flag was adopted, what its colours stand for and what its symbols mean.
+Every flag has a reason. Flags of the World teaches you to recognize them and tells you why they look the way they do: when each flag was adopted, what its colors stand for and what its symbols mean.
 
 FILL YOUR FLAG PASSPORT
 Get a flag right three times in a row, in three different quizzes, and it earns a stamp in your passport. Watch the world map light up, region by region, as you master them.

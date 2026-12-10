@@ -7,7 +7,7 @@ import '../models/workout.dart';
 import '../theme/timer_theme.dart';
 
 /// The icon for each phase. Work and Rest always differ in icon and wording as
-/// well as colour.
+/// well as color.
 IconData phaseIcon(Phase p) => p == Phase.work ? Icons.bolt_rounded : Icons.eco_rounded;
 
 /// A paper card with a hairline border.

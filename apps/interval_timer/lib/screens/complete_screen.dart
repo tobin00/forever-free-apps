@@ -182,7 +182,7 @@ class _CompleteScreenState extends State<CompleteScreen> {
   }
 }
 
-/// Always drawn in the light paper colours so the shared picture looks the
+/// Always drawn in the light paper colors so the shared picture looks the
 /// same in light and dark mode.
 class _ShareCard extends StatelessWidget {
   final Workout workout;
