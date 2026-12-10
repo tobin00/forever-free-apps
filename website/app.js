@@ -62,8 +62,8 @@ function projectCard(project) {
   body.append(type, title, description);
   const stores = document.createElement("div");
   stores.className = "store-links";
-  stores.append(visit);
   const iosUrl = project.iosUrl ?? PROJECTS.find(entry => entry.id === project.id)?.iosUrl;
+  if (project.url !== iosUrl && project.url !== project.androidUrl) stores.append(visit);
   for (const [url, host, asset, label] of [
     [iosUrl, "apps.apple.com", "app-store.svg", "Download on the App Store"],
     [project.androidUrl, "play.google.com", "google-play.png", "Get it on Google Play"]

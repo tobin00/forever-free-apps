@@ -35,6 +35,22 @@
     "published": true
   },
   {
+    "id": "say-the-alphabet",
+    "name": "Say the Alphabet",
+    "type": "iOS app",
+    "description": "Learn the NATO phonetic alphabet from Alfa to Zulu. Practice with flashcards, spell a word in code, or say a code word aloud and check your answer.",
+    "url": "https://apps.apple.com/us/app/say-the-alphabet/id6761741775",
+    "iosUrl": "https://apps.apple.com/us/app/say-the-alphabet/id6761741775",
+    "image": "projects/say-the-alphabet/flashcard.webp",
+    "imageAlt": "A letter flashcard with its NATO code word revealed",
+    "image2": "projects/say-the-alphabet/reference.webp",
+    "image2Alt": "Pronunciation guide for the NATO alphabet",
+    "mediaStyle": "phones",
+    "accent": "blue",
+    "published": true,
+    "featured": false
+  },
+  {
     "id": "interval-timer",
     "name": "Interval Timer",
     "type": "Workout utility",
