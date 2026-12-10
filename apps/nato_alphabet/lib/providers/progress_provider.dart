@@ -143,11 +143,14 @@ String dayKey(DateTime d) =>
 /// The clock the app reads; tests replace it.
 DateTime Function() clock = DateTime.now;
 
+final _dailyPool =
+    CommonWords.words.where((w) => w.length >= 4).toList(growable: false);
+
 /// Today's word: the same for everyone on a given day, picked on the phone
 /// from the word list (no network). Words of four to six letters only, so it
 /// is a fair challenge.
 String dailyWord(DateTime day) {
-  final pool = CommonWords.words.where((w) => w.length >= 4).toList();
+  final pool = _dailyPool;
   final daysSinceEpoch = DateTime.utc(day.year, day.month, day.day)
       .difference(DateTime.utc(2026, 1, 1))
       .inDays;
@@ -190,6 +193,27 @@ class ProgressNotifier extends Notifier<ProgressState> {
   /// Records an answer for [letter] in round [round]. Returns true when this
   /// answer makes the letter known.
   bool record(String letter, {required bool correct, required int round}) {
+    final newlyKnown = _record(letter, correct: correct, round: round);
+    _save();
+    return newlyKnown;
+  }
+
+  /// A word spelled with every letter right: each letter counts once, in a
+  /// round of its own, and today's word is marked done if [daily]. Saved once.
+  void recordWord(String word, {required bool daily}) {
+    final round = state.rounds + 1;
+    state = state.copyWith(rounds: round);
+    for (final letter in word.split('').toSet()) {
+      _record(letter, correct: true, round: round);
+    }
+    if (daily) {
+      final now = clock();
+      state = _played(state.copyWith(dailyDoneDay: dayKey(now)), now);
+    }
+    _save();
+  }
+
+  bool _record(String letter, {required bool correct, required int round}) {
     final now = clock();
     final old = state.letters[letter] ?? const LetterProgress();
     LetterProgress next;
@@ -206,7 +230,6 @@ class ProgressNotifier extends Notifier<ProgressState> {
     }
     state =
         _played(state.copyWith(letters: {...state.letters, letter: next}), now);
-    _save();
     return newlyKnown;
   }
 
@@ -229,7 +252,9 @@ class ProgressNotifier extends Notifier<ProgressState> {
 
   /// Wipes the streak, known letters and scores (Settings).
   void reset() {
-    state = const ProgressState();
+    // The round counter carries on, so a round still open in a quiz can't
+    // share its number with a new one.
+    state = ProgressState(rounds: state.rounds);
     _save();
   }
 

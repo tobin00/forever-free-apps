@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../app.dart';
 import '../data/nato_alphabet.dart';
 import '../providers/progress_provider.dart';
+import '../providers/rounds.dart';
 import '../providers/word_quiz_provider.dart';
 import '../theme/notes_theme.dart';
 import '../widgets/ui.dart';
@@ -467,7 +468,7 @@ class _ModeTiles extends StatelessWidget {
   }
 }
 
-class _ModeTile extends StatelessWidget {
+class _ModeTile extends ConsumerWidget {
   final String route;
   final IconData icon;
   final String title;
@@ -483,7 +484,7 @@ class _ModeTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final fg = filled ? p.onPrimary : p.ink;
     return Semantics(
@@ -498,7 +499,10 @@ class _ModeTile extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.push(route),
+          onTap: () {
+            freshRoundIfDone(ref, route);
+            context.push(route);
+          },
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 120),
             child: Padding(

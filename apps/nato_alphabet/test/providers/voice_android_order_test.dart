@@ -86,4 +86,32 @@ void main() {
     await fromNative('textRecognition', finalResult('Alfa'));
     expect(c.read(voiceQuizProvider).status, VoiceQuizStatus.noSpeech);
   });
+
+  testWidgets(
+      'after a wrong word the learner can say it again; the first '
+      'answer is the one scored', (tester) async {
+    final c = await listeningQuiz(tester);
+    final letter = c.read(voiceQuizProvider).currentLetter!;
+    await fromNative('textRecognition', finalResult('banana'));
+    expect(c.read(voiceQuizProvider).status, VoiceQuizStatus.incorrect);
+
+    await c.read(voiceQuizProvider.notifier).startListening();
+    expect(c.read(voiceQuizProvider).status, VoiceQuizStatus.listening);
+    await fromNative('textRecognition', finalResult(NatoData.lookup[letter]!));
+    expect(c.read(voiceQuizProvider).status, VoiceQuizStatus.correct);
+    expect(c.read(voiceQuizProvider).results, {letter: false});
+    await tester.pump(const Duration(seconds: 7)); // the plugin's own timers
+  });
+
+  testWidgets('no offline language pack on Android offers online listening',
+      (tester) async {
+    final c = await listeningQuiz(tester);
+    await fromNative(
+        'notifyError',
+        jsonEncode(
+            {'errorMsg': 'error_language_unavailable', 'permanent': true}));
+    expect(
+        c.read(voiceQuizProvider).status, VoiceQuizStatus.offlineUnavailable);
+    await tester.pump(const Duration(seconds: 7));
+  });
 }

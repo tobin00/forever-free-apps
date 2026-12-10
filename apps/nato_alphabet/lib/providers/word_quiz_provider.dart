@@ -101,12 +101,9 @@ class WordQuizNotifier extends Notifier<WordQuizState> {
     if (!state.isRevealed || state.checked != null) return;
     state = state.copyWith(checked: gotItAll);
     if (!gotItAll) return;
-    final progress = ref.read(progressProvider.notifier);
-    final round = progress.newRound();
-    for (final letter in state.currentWord.split('').toSet()) {
-      progress.record(letter, correct: true, round: round);
-    }
-    if (state.isDaily) progress.completeDaily();
+    ref
+        .read(progressProvider.notifier)
+        .recordWord(state.currentWord, daily: state.isDaily);
   }
 }
 

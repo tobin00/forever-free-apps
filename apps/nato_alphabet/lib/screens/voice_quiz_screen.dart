@@ -7,6 +7,7 @@ import '../data/nato_alphabet.dart';
 import '../models/round_result.dart';
 import '../providers/audio_provider.dart';
 import '../providers/progress_provider.dart';
+import '../providers/rounds.dart';
 import '../providers/voice_quiz_provider.dart';
 import '../providers/voice_quiz_settings_provider.dart';
 import '../theme/notes_theme.dart';
@@ -32,8 +33,7 @@ class VoiceQuizScreen extends ConsumerWidget {
                 children: [
                   ScreenTopBar(
                     onClose: () => leaveScreen(context),
-                    middle: Text('Say it out loud',
-                        style: context.palette.display(20)),
+                    middle: Text('Say it!', style: context.palette.display(20)),
                   ),
                   Expanded(
                     child: _EnablePromptView(
@@ -78,7 +78,7 @@ class _EnablePromptView extends StatelessWidget {
               const SizedBox(height: 20),
               Semantics(
                 header: true,
-                child: Text('Say it out loud',
+                child: Text('Say it!',
                     textAlign: TextAlign.center, style: p.display(30)),
               ),
               const SizedBox(height: 12),
@@ -104,11 +104,37 @@ class _EnablePromptView extends StatelessWidget {
   }
 }
 
-class _VoiceQuizContent extends ConsumerWidget {
+class _VoiceQuizContent extends ConsumerStatefulWidget {
   const _VoiceQuizContent();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_VoiceQuizContent> createState() => _VoiceQuizContentState();
+}
+
+class _VoiceQuizContentState extends ConsumerState<_VoiceQuizContent> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back from the phone's Settings, the microphone may now be allowed.
+    _lifecycle = AppLifecycleListener(
+        onResume: () =>
+            ref.read(voiceQuizProvider.notifier).recheckPermission());
+    // Reopening the quiz asks again too.
+    Future.microtask(() {
+      if (mounted) ref.read(voiceQuizProvider.notifier).recheckPermission();
+    });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final p = context.palette;
     final state = ref.watch(voiceQuizProvider);
     final notifier = ref.read(voiceQuizProvider.notifier);
@@ -153,12 +179,12 @@ class _VoiceQuizContent extends ConsumerWidget {
             closeLabel: 'Quit to home',
             middle: showProgress
                 ? CountProgress(current: state.progress, total: state.total)
-                : Text('Say it out loud', style: p.display(20)),
+                : Text('Say it!', style: p.display(20)),
           ),
           Expanded(
             child: switch (state) {
               _ when state.status == VoiceQuizStatus.permissionDenied =>
-                const _PermissionDeniedView(),
+                _PermissionDeniedView(onRetry: notifier.retryPermission),
               _ when state.status == VoiceQuizStatus.offlineUnavailable =>
                 _OfflineUnavailableView(
                     onUseOnline: notifier.useOnlineRecognition),
@@ -174,7 +200,9 @@ class _VoiceQuizContent extends ConsumerWidget {
 }
 
 class _PermissionDeniedView extends StatelessWidget {
-  const _PermissionDeniedView();
+  final VoidCallback onRetry;
+
+  const _PermissionDeniedView({required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +214,7 @@ class _PermissionDeniedView extends StatelessWidget {
           maxWidth: 480,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Icon(Icons.mic_off_outlined, size: 64, color: p.wrong),
               const SizedBox(height: 20),
@@ -200,10 +229,9 @@ class _PermissionDeniedView extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
-              BigButton(
-                  label: 'Try the flashcards',
-                  outlined: true,
-                  onPressed: () => context.pushReplacement('/letter-quiz')),
+              BigButton(label: 'Try again', onPressed: onRetry),
+              const SizedBox(height: 10),
+              const _FlashcardsButton(),
             ],
           ),
         ),
@@ -254,10 +282,7 @@ class _OfflineUnavailableView extends StatelessWidget {
               BigButton(
                   label: 'Use online recognition', onPressed: onUseOnline),
               const SizedBox(height: 10),
-              BigButton(
-                  label: 'Try the flashcards',
-                  outlined: true,
-                  onPressed: () => context.pushReplacement('/letter-quiz')),
+              const _FlashcardsButton(),
             ],
           ),
         ),
@@ -352,6 +377,12 @@ class _QuizView extends ConsumerWidget {
                         Text(word, style: p.display(40)),
                         Text(entry.pronunciation,
                             style: p.tape(18, color: p.muted)),
+                        TextButton.icon(
+                          onPressed: () =>
+                              ref.read(audioProvider.notifier).toggle(word),
+                          icon: const Icon(Icons.volume_up_outlined),
+                          label: const Text('Hear it'),
+                        ),
                       ] else
                         Text('Say the code word for $letter',
                             style: p.body(16, color: p.muted)),
@@ -410,28 +441,31 @@ class _QuizView extends ConsumerWidget {
 
     final Widget buttons;
     if (answered) {
-      buttons = Row(
-        children: [
-          Expanded(
-            child: BigButton(
-              label: 'Hear it',
-              outlined: true,
-              icon: Icons.volume_up_outlined,
-              onPressed: () => ref.read(audioProvider.notifier).toggle(word),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: BigButton(
-              label: 'Next',
-              icon: Icons.arrow_forward,
-              iconAfter: true,
-              semanticLabel: 'Next letter',
-              onPressed: onNext,
-            ),
-          ),
-        ],
+      final nextButton = BigButton(
+        label: 'Next',
+        icon: Icons.arrow_forward,
+        iconAfter: true,
+        semanticLabel: 'Next letter',
+        onPressed: onNext,
       );
+      buttons = status == VoiceQuizStatus.correct
+          ? nextButton
+          : Row(
+              children: [
+                // "Say again": another go. Only the first answer is scored.
+                Expanded(
+                  child: BigButton(
+                    label: 'Try again',
+                    outlined: true,
+                    icon: Icons.mic,
+                    semanticLabel: 'Say it again',
+                    onPressed: notifier.startListening,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: nextButton),
+              ],
+            );
     } else if (status == VoiceQuizStatus.initializing ||
         status == VoiceQuizStatus.processing) {
       buttons = const Center(
@@ -586,6 +620,23 @@ class _MicButtonState extends State<_MicButton>
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Leaves the voice quiz for the flashcards.
+class _FlashcardsButton extends ConsumerWidget {
+  const _FlashcardsButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return BigButton(
+      label: 'Try the flashcards',
+      outlined: true,
+      onPressed: () {
+        freshRoundIfDone(ref, '/letter-quiz');
+        context.pushReplacement('/letter-quiz');
+      },
     );
   }
 }

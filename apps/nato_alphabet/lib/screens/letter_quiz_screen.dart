@@ -202,6 +202,7 @@ class _CardView extends ConsumerWidget {
         Expanded(
           child: BigButton(
             label: 'Reveal',
+            outlined: state.isRevealed,
             semanticLabel:
                 state.isRevealed ? 'Answer revealed' : 'Reveal the code word',
             onPressed: state.isRevealed ? null : notifier.reveal,
@@ -211,7 +212,8 @@ class _CardView extends ConsumerWidget {
         Expanded(
           child: BigButton(
             label: 'Next',
-            outlined: true,
+            // Once the answer is showing, Next is the thing to do.
+            outlined: !state.isRevealed,
             icon: Icons.arrow_forward,
             iconAfter: true,
             semanticLabel: 'Next letter',

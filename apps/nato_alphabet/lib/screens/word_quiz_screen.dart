@@ -21,23 +21,27 @@ class WordQuizScreen extends ConsumerWidget {
 
     final hero = Telegram(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Spell it out loud, in code',
-              style: p.body(14, color: p.muted, weight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          Semantics(
-            label: 'Word to spell: $word',
-            excludeSemantics: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child:
-                  Text(word, style: p.tape(48, bold: true, letterSpacing: 6)),
+      // Full width, so the word sits in the middle of the card.
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Spell it out loud, in code',
+                style: p.body(14, color: p.muted, weight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            Semantics(
+              label: 'Word to spell: $word',
+              excludeSemantics: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child:
+                    Text(word, style: p.tape(48, bold: true, letterSpacing: 6)),
+              ),
             ),
-          ),
-          Text('${word.length} letters', style: p.body(13, color: p.muted)),
-        ],
+            Text('${word.length} letters', style: p.body(13, color: p.muted)),
+          ],
+        ),
       ),
     );
 
@@ -88,6 +92,7 @@ class WordQuizScreen extends ConsumerWidget {
         Expanded(
           child: BigButton(
             label: 'Show me',
+            outlined: state.isRevealed,
             semanticLabel: state.isRevealed
                 ? 'Answer already shown'
                 : 'Show the code-word spelling',
@@ -98,7 +103,8 @@ class WordQuizScreen extends ConsumerWidget {
         Expanded(
           child: BigButton(
             label: 'Next',
-            outlined: true,
+            // Once the answer is showing, Next is the thing to do.
+            outlined: !state.isRevealed,
             icon: Icons.arrow_forward,
             iconAfter: true,
             semanticLabel: 'Next word',
@@ -142,20 +148,28 @@ class WordQuizScreen extends ConsumerWidget {
                   PageWidth(
                     maxWidth: 560,
                     child: LayoutBuilder(builder: (context, c) {
-                      final reveal = state.isRevealed
-                          ? WordRevealAnimation(
-                              key: ValueKey(word),
-                              word: word,
-                              isRevealed: state.isRevealed,
-                            )
-                          : Padding(
+                      // The animation stays in place from before the reveal,
+                      // so it can play its lines in when Show me is tapped.
+                      final reveal = Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!state.isRevealed)
+                            Padding(
+                              key: const ValueKey('prompt'),
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Text(
                                 "Say each letter's code word, then tap Show me to check.",
                                 textAlign: TextAlign.center,
                                 style: p.body(15, color: p.muted),
                               ),
-                            );
+                            ),
+                          WordRevealAnimation(
+                            key: ValueKey(word),
+                            word: word,
+                            isRevealed: state.isRevealed,
+                          ),
+                        ],
+                      );
                       final below = [
                         const SizedBox(height: 10),
                         AnimatedSwitcher(
@@ -193,11 +207,12 @@ class WordQuizScreen extends ConsumerWidget {
                             hero,
                             const SizedBox(height: 10),
                             Expanded(
-                              child: state.isRevealed
-                                  ? SingleChildScrollView(child: reveal)
-                                  : Center(
-                                      child:
-                                          SingleChildScrollView(child: reveal)),
+                              child: Align(
+                                alignment: state.isRevealed
+                                    ? Alignment.topCenter
+                                    : Alignment.center,
+                                child: SingleChildScrollView(child: reveal),
+                              ),
                             ),
                             ...below,
                           ],

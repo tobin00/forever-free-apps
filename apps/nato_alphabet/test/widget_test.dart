@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:nato_alphabet/app.dart';
 
+import 'package:nato_alphabet/providers/letter_quiz_provider.dart';
+import 'package:nato_alphabet/providers/word_quiz_provider.dart';
+import 'package:nato_alphabet/widgets/word_reveal_animation.dart';
+
 import 'support/pump_app.dart';
 
 void main() {
@@ -45,5 +49,38 @@ void main() {
     await tester.tap(start);
     await settle(tester);
     expect(find.text("Today's word"), findsOneWidget);
+  });
+
+  testWidgets('a finished flashcard round reopens from Home as a new round',
+      (tester) async {
+    final c = await pumpApp(tester, size: const Size(390, 844));
+    final n = c.read(letterQuizProvider.notifier);
+    for (var i = 0; i < 26; i++) {
+      n.next();
+    }
+    expect(c.read(letterQuizProvider).isComplete, true);
+    await tester.ensureVisible(find.text('Flashcards'));
+    await tester.tap(find.text('Flashcards'));
+    await settle(tester);
+    expect(c.read(letterQuizProvider).isComplete, false);
+    expect(find.text('Reveal'), findsOneWidget);
+  });
+
+  testWidgets('Show me plays the spelling in line by line', (tester) async {
+    final c = await pumpApp(tester, route: '/word-quiz');
+    final word = c.read(wordQuizProvider).currentWord;
+    await tester.tap(find.text('Show me'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final fades = tester
+        .widgetList<FadeTransition>(find.descendant(
+            of: find.byType(WordRevealAnimation),
+            matching: find.byType(FadeTransition)))
+        .toList();
+    expect(fades, hasLength(word.length));
+    // Partway in: the first line is still fading in.
+    expect(fades.first.opacity.value, lessThan(1));
+    await settle(tester);
+    expect(fades.last.opacity.value, 1);
   });
 }

@@ -4,10 +4,12 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../data/nato_alphabet.dart';
+import 'audio_provider.dart';
 import 'progress_provider.dart';
 import 'voice_quiz_settings_provider.dart';
 
@@ -156,6 +158,13 @@ bool isVoiceMatch(String letter, String heard) {
   return false;
 }
 
+/// Whether an Android recognizer error means the phone has no offline
+/// language pack for the language.
+@visibleForTesting
+bool isOfflineLanguageMissing(String errorMsg) =>
+    errorMsg == 'error_language_unavailable' ||
+    errorMsg == 'error_language_not_supported';
+
 /// Whether a failed `listen` means the phone can't recognize speech offline.
 @visibleForTesting
 bool isOfflineUnsupported(Object error) {
@@ -230,6 +239,27 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   // Public API
   // -------------------------------------------------------------------------
 
+  /// Asks for the microphone again ("Try again").
+  Future<void> retryPermission() async {
+    if (state.status != VoiceQuizStatus.permissionDenied) return;
+    state = state.copyWith(status: VoiceQuizStatus.initializing);
+    await _init();
+  }
+
+  /// Back in the app or the quiz: starts up if the microphone was allowed
+  /// in the phone's Settings meanwhile. Only checks, never asks, so closing
+  /// the permission prompt doesn't bring it straight back.
+  Future<void> recheckPermission() async {
+    if (state.status != VoiceQuizStatus.permissionDenied) return;
+    try {
+      if (!await _speech.hasPermission) return;
+    } on Object {
+      return;
+    }
+    if (!ref.mounted) return;
+    await retryPermission();
+  }
+
   Future<void> startListening() async {
     if (_waiting) return;
     if (state.isComplete) return;
@@ -237,6 +267,9 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
     _resultTimer?.cancel();
     state =
         state.copyWith(status: VoiceQuizStatus.listening, clearHeardWord: true);
+    // A clip still playing would be heard by the microphone.
+    await ref.read(audioProvider.notifier).stop();
+    if (!ref.mounted || state.status != VoiceQuizStatus.listening) return;
 
     // Offline recognition keeps the spoken word on the phone. Android falls
     // back to its usual recognizer by itself; iOS refuses instead, so the
@@ -290,6 +323,7 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
   void next() {
     if (state.isComplete) return;
     _resultTimer?.cancel();
+    ref.read(audioProvider.notifier).stop();
     state = state.copyWith(
       currentIndex: state.currentIndex + 1,
       status: VoiceQuizStatus.idle,
@@ -373,6 +407,18 @@ class VoiceQuizNotifier extends Notifier<VoiceQuizState> {
 
   void _onError(dynamic error) {
     if (!ref.mounted) return; // a late callback after the quiz closed
+    if (!_waiting) return;
+    // An Android phone without the offline language pack can't listen
+    // offline at all: offer the online service, as on iPhone.
+    if (error is SpeechRecognitionError &&
+        isOfflineLanguageMissing(error.errorMsg) &&
+        !ref.read(voiceOnlineAllowedProvider)) {
+      _resultTimer?.cancel();
+      _speech.cancel();
+      state = state.copyWith(
+          status: VoiceQuizStatus.offlineUnavailable, clearHeardWord: true);
+      return;
+    }
     // Android sends errors such as "no match" even when a result follows.
     if (state.status == VoiceQuizStatus.listening) _awaitResult();
   }

@@ -29,6 +29,20 @@ class _WordRevealAnimationState extends State<WordRevealAnimation>
         duration: const Duration(milliseconds: 320), vsync: this),
   );
 
+  // Made once, not on every build, and released in dispose().
+  late final List<CurvedAnimation> _fades = [
+    for (final c in _controllers)
+      CurvedAnimation(parent: c, curve: Curves.easeOut)
+  ];
+  late final List<CurvedAnimation> _bounces = [
+    for (final c in _controllers)
+      CurvedAnimation(parent: c, curve: Curves.easeOutBack)
+  ];
+  late final List<Animation<Offset>> _slides = [
+    for (final b in _bounces)
+      Tween<Offset>(begin: const Offset(0.25, 0), end: Offset.zero).animate(b)
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +74,12 @@ class _WordRevealAnimationState extends State<WordRevealAnimation>
 
   @override
   void dispose() {
+    for (final f in _fades) {
+      f.dispose();
+    }
+    for (final b in _bounces) {
+      b.dispose();
+    }
     for (final c in _controllers) {
       c.dispose();
     }
@@ -81,15 +101,10 @@ class _WordRevealAnimationState extends State<WordRevealAnimation>
           (e) => e.letter == letter,
           orElse: () => NatoData.entries.first,
         );
-        final curve =
-            CurvedAnimation(parent: _controllers[i], curve: Curves.easeOutBack);
         return FadeTransition(
-          opacity:
-              CurvedAnimation(parent: _controllers[i], curve: Curves.easeOut),
+          opacity: _fades[i],
           child: SlideTransition(
-            position:
-                Tween<Offset>(begin: const Offset(0.25, 0), end: Offset.zero)
-                    .animate(curve),
+            position: _slides[i],
             child: Semantics(
               label: '$letter for ${entry.word}',
               excludeSemantics: true,

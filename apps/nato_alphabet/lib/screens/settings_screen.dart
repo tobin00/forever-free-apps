@@ -69,7 +69,7 @@ class SettingsScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Say it out loud',
+                              Text('Say it!',
                                   style: p.body(16, weight: FontWeight.w600)),
                               Text(
                                   'Uses your microphone to check spoken answers',

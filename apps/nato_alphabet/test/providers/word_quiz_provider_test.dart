@@ -93,4 +93,31 @@ void main() {
     notifier.next();
     expect(container.read(wordQuizProvider).isDaily, isFalse);
   });
+
+  test(
+      "'Got it all' on today's word counts each letter once and marks the "
+      'day done', () async {
+    final c = await makeContainer();
+    final n = c.read(wordQuizProvider.notifier);
+    n.startDaily('MOTTO');
+    n.reveal();
+    n.check(gotItAll: true);
+    final p = c.read(progressProvider);
+    expect(p.letters.keys.toSet(), {'M', 'O', 'T'});
+    expect(p.letters.values.every((l) => l.streak == 1), true);
+    expect(p.dailyDoneOn(clock()), true);
+    expect(p.rounds, 1);
+  });
+
+  test('Start over keeps counting rounds, so an open round stays distinct',
+      () async {
+    final c = await makeContainer();
+    final progress = c.read(progressProvider.notifier);
+    progress.newRound();
+    progress.newRound();
+    progress.reset();
+    expect(c.read(progressProvider).rounds, 2);
+    expect(c.read(progressProvider).knownCount, 0);
+    expect(progress.newRound(), 3);
+  });
 }
