@@ -717,6 +717,14 @@ default.
     hidden file input (a multi-file upload attaches in random order);
     "Attach to listing" in the library's selection bar adds existing
     assets. Play reuses an existing asset when the bytes match.
+  - 2.0.1 / 2.0.2 (2026-12-10): 2.0.0 closed testing was approved on
+    9 Dec. 2.0.1 (`f01fa4a`, Android "Checking…" fix, build 156) was held
+    as a draft so it could ship with the review fixes in 2.0.2 (`a9ce3e0`,
+    run 48607150814, build **157**; the iOS job sat 15 min without a Mac
+    runner and was re-run). Release "157 (2.0.2)" on Closed testing -
+    Alpha plus the description fix (PRACTISE/practise to practice, "Say it
+    out loud" to "Say it!") sent for review together ("Changes in review").
+    App Store 2.0.2 still to do: needs the owner's sign-in.
 - **Interval Timer, first store setup (2026-12-06).** Field Day redesign
   built in `a92270e`; name stays Interval Timer for now (owner).
   - Repo: release signing in `android/app/build.gradle.kts` (as Flags),

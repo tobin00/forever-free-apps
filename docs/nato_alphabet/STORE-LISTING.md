@@ -31,7 +31,7 @@ Say the Alphabet teaches it the way radio operators learn it: see a letter, say 
 FOUR WAYS TO PRACTICE
 • Flashcards: a letter appears, you say its code word, then reveal it. Mark "Knew it" or "Not yet".
 • Spell a word: spell real English words in code, letter by letter, and hear the spelling read back.
-• Say it out loud: say the code word into the microphone and the app checks you. Optional, and nothing is recorded or kept.
+• Say it! Say the code word into the microphone and the app checks you. Optional, and nothing is recorded or kept.
 • Learn A to Z: every code word with how to say it (the stressed syllable in capitals) and a recording of each one.
 
 WATCH IT STICK
@@ -129,7 +129,7 @@ Kids category.
 > data. All features are free; there are no purchases and no external
 > payment links on iOS.
 >
-> The voice quiz ("Say it out loud") is optional and off until the user
+> The voice quiz ("Say it!") is optional and off until the user
 > turns it on. It uses the microphone and Apple's Speech framework,
 > on-device by default. On devices without on-device recognition the app
 > explains this and offers "Use online recognition", which uses Apple's
