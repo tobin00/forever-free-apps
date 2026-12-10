@@ -1,7 +1,7 @@
 name: nato_alphabet
 description: Forever Free Say the Alphabet — learn and practice the NATO phonetic alphabet, free and offline.
 publish_to: 'none'
-version: 2.0.0+4
+version: 2.0.1+5
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
