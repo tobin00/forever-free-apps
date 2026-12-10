@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../data/countries.dart';
 import '../models/quiz_result.dart';
 import '../theme/flags_theme.dart';
+import '../widgets/celebration.dart';
 import '../widgets/ui.dart';
 
 class QuizResultsScreen extends ConsumerWidget {
@@ -150,70 +151,94 @@ class QuizResultsScreen extends ConsumerWidget {
             ],
           );
 
+    final doneTitle = r.finished
+        ? (p.isArcade ? 'ROUND COMPLETE' : 'Journey complete')
+        : (p.isArcade ? 'SO FAR' : 'Your progress so far');
+
     return Scaffold(
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
-            PageWidth(
-              child: ScreenTopBar(
-                onClose: () => context.go('/'),
-                middle: Text(
-                  p.isArcade ? 'ROUND COMPLETE' : 'Journey complete',
-                  textAlign: TextAlign.center,
-                  style: p.display(p.isArcade ? 18 : 22),
-                ),
-                trailing: const [SizedBox(width: 48)],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                children: [
-                  PageWidth(
-                    maxWidth: 560,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        hero,
-                        const SizedBox(height: 12),
-                        stats,
-                        if (stamps != null) ...[const SizedBox(height: 12), stamps],
-                        if (misses != null) ...[const SizedBox(height: 18), misses],
-                      ],
+            Column(
+              children: [
+                PageWidth(
+                  child: ScreenTopBar(
+                    onClose: () => context.go('/'),
+                    middle: Text(
+                      doneTitle,
+                      textAlign: TextAlign.center,
+                      style: p.display(p.isArcade ? 18 : 22),
                     ),
+                    trailing: const [SizedBox(width: 48)],
                   ),
-                ],
-              ),
-            ),
-            PageWidth(
-              maxWidth: 560,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: BigButton(
-                        label: 'Home',
-                        outlined: true,
-                        onPressed: () => context.go('/'),
-                      ),
-                    ),
-                    if (r.againRoute != null) ...[
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: BigButton(
-                          label: 'Play again',
-                          onPressed: () {
-                            r.restart?.call(ref);
-                            context.go(r.againRoute!);
-                          },
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    children: [
+                      PageWidth(
+                        maxWidth: 560,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            hero,
+                            if (!r.finished && r.againRoute != null) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                'Your place is saved. Pick Resume to carry on, now or next time.',
+                                textAlign: TextAlign.center,
+                                style: p.body(14, color: p.muted),
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            stats,
+                            if (stamps != null) ...[const SizedBox(height: 12), stamps],
+                            if (misses != null) ...[const SizedBox(height: 18), misses],
+                          ],
                         ),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
+                PageWidth(
+                  maxWidth: 560,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: BigButton(
+                            label: 'Home',
+                            outlined: true,
+                            onPressed: () => context.go('/'),
+                          ),
+                        ),
+                        if (r.againRoute != null) ...[
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: r.finished
+                                ? BigButton(
+                                    label: 'Play again',
+                                    onPressed: () {
+                                      r.restart?.call(ref);
+                                      context.go(r.againRoute!);
+                                    },
+                                  )
+                                : BigButton(
+                                    label: 'Resume',
+                                    onPressed: () => context.go(r.againRoute!),
+                                  ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
+            // One celebration for reaching the end of a round.
+            if (r.finished && r.right > 0)
+              const Positioned.fill(child: Celebration()),
           ],
         ),
       ),

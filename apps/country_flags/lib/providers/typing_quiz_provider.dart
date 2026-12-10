@@ -6,6 +6,7 @@ import '../data/countries.dart';
 import '../models/country.dart';
 import 'mistakes_provider.dart';
 import 'progress_provider.dart';
+import 'saved_quiz.dart';
 
 enum TypingAnswerStatus { unanswered, correct, soClose, wrong }
 
@@ -35,6 +36,47 @@ class TypingQuizState {
   });
 
   Country get currentCountry => countries[currentIndex];
+  int get answeredCount => rightCount + wrongCount;
+
+  Map<String, dynamic> toJson() => {
+        'countries': [for (final c in countries) c.isoCode],
+        'index': currentIndex,
+        'status': status.name,
+        'right': rightCount,
+        'wrong': wrongCount,
+        'streak': streak,
+        'bestStreak': bestStreak,
+        'misses': [
+          for (final (iso, typed) in misses) [iso, typed]
+        ],
+      };
+
+  /// Rebuilds a saved round; throws [FormatException] if it does not fit.
+  factory TypingQuizState.fromJson(Map<String, dynamic> j) {
+    final countries = [
+      for (final iso in j['countries'] as List) countryForIso(iso as String)
+    ];
+    final index = j['index'] as int;
+    if (countries.isEmpty || index < 0 || index >= countries.length) {
+      throw const FormatException('Saved round does not fit');
+    }
+    return TypingQuizState(
+      countries: countries,
+      currentIndex: index,
+      status: TypingAnswerStatus.values.firstWhere(
+        (v) => v.name == j['status'],
+        orElse: () => TypingAnswerStatus.unanswered,
+      ),
+      rightCount: j['right'] as int,
+      wrongCount: j['wrong'] as int,
+      streak: j['streak'] as int? ?? 0,
+      bestStreak: j['bestStreak'] as int? ?? 0,
+      misses: [
+        for (final m in j['misses'] as List? ?? const [])
+          (m[0] as String, m[1] as String)
+      ],
+    );
+  }
   int get total => countries.length;
   bool get isAnswered => status != TypingAnswerStatus.unanswered;
 
@@ -70,6 +112,20 @@ class TypingQuizNotifier extends Notifier<TypingQuizState> {
   TypingQuizState build() {
     final shuffled = [...CountriesData.all]..shuffle(Random());
     return TypingQuizState(countries: shuffled);
+  }
+
+  /// Picks up a saved round where it was left.
+  void restore(TypingQuizState saved) => state = saved;
+
+  /// Forgets the saved round, for a fresh start.
+  Future<void> clearSaved() => SavedQuizStore.clear(SavedQuizStore.typing);
+
+  void _persist() {
+    if (state.isComplete) {
+      SavedQuizStore.clear(SavedQuizStore.typing);
+    } else {
+      SavedQuizStore.save(SavedQuizStore.typing, state.toJson());
+    }
   }
 
   void submit(String input) {
@@ -108,6 +164,7 @@ class TypingQuizNotifier extends Notifier<TypingQuizState> {
           ? state.wrongCount + 1
           : state.wrongCount,
     );
+    _persist();
   }
 
   void next() {
@@ -120,6 +177,7 @@ class TypingQuizNotifier extends Notifier<TypingQuizState> {
         status: TypingAnswerStatus.unanswered,
       );
     }
+    _persist();
   }
 
   static int _levenshtein(String a, String b) {

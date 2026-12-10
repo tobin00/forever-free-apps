@@ -10,6 +10,7 @@ import '../models/mc_quiz_state.dart';
 import '../models/quiz_question.dart';
 import 'mistakes_provider.dart';
 import 'progress_provider.dart';
+import 'saved_quiz.dart';
 
 // ── Custom quiz config ────────────────────────────────────────────────────────
 
@@ -32,6 +33,31 @@ abstract class MCQuizNotifier extends Notifier<MCQuizState> {
 
   List<QuizQuestion> buildQuestions();
   bool get loopForever => false;
+
+  /// Where an unfinished round is saved for resuming; null = not saved.
+  String? get saveKey => null;
+
+  /// Anything else the round needs saved alongside the questions.
+  Map<String, dynamic> extraSaveData() => const {};
+
+  /// Picks up a saved round where it was left.
+  void restore(MCQuizState saved) => state = saved;
+
+  /// Forgets the saved round, for a fresh start.
+  Future<void> clearSaved() async {
+    final key = saveKey;
+    if (key != null) await SavedQuizStore.clear(key);
+  }
+
+  void _persist() {
+    final key = saveKey;
+    if (key == null) return;
+    if (state.isComplete) {
+      SavedQuizStore.clear(key);
+    } else {
+      SavedQuizStore.save(key, {...state.toJson(), ...extraSaveData()});
+    }
+  }
 
   @override
   MCQuizState build() => MCQuizState(questions: buildQuestions());
@@ -86,12 +112,14 @@ abstract class MCQuizNotifier extends Notifier<MCQuizState> {
       lastPoints: points,
       misses: isRight ? null : [...state.misses, Miss(correctIso, isoCode)],
     );
+    _persist();
     ref
         .read(progressProvider.notifier)
         .record(correctIso, correct: isRight, session: session)
         .then((mastered) {
       if (mastered && ref.mounted) {
         state = state.copyWith(newStamps: [...state.newStamps, correctIso]);
+        _persist();
       }
     });
   }
@@ -112,12 +140,16 @@ abstract class MCQuizNotifier extends Notifier<MCQuizState> {
     } else {
       state = state.copyWith(currentIndex: nextIndex, clearSelected: true);
     }
+    _persist();
   }
 }
 
 // ── Multiple Choice Quiz ──────────────────────────────────────────────────────
 
 class MultipleChoiceQuizNotifier extends MCQuizNotifier {
+  @override
+  String get saveKey => SavedQuizStore.multipleChoice;
+
   @override
   List<QuizQuestion> buildQuestions() {
     final pool = [...CountriesData.all]..shuffle(_rng);
@@ -133,6 +165,9 @@ final multipleChoiceQuizProvider =
 // ── Mistakes Quiz ─────────────────────────────────────────────────────────────
 
 class MistakesQuizNotifier extends MCQuizNotifier {
+  @override
+  String get saveKey => SavedQuizStore.mistakes;
+
   @override
   List<QuizQuestion> buildQuestions() {
     final mistakeIsoCodes = ref.read(mistakesProvider);
@@ -152,6 +187,9 @@ final mistakesQuizProvider =
 // ── Tricky Flags Quiz ─────────────────────────────────────────────────────────
 
 class TrickyFlagsQuizNotifier extends MCQuizNotifier {
+  @override
+  String get saveKey => SavedQuizStore.trickyFlags;
+
   @override
   List<QuizQuestion> buildQuestions() {
     final questions = <QuizQuestion>[];
@@ -198,6 +236,13 @@ final trickyFlagsQuizProvider =
 class CustomQuizNotifier extends MCQuizNotifier {
   @override
   bool get loopForever => ref.read(customQuizConfigProvider).loopForever;
+
+  @override
+  String get saveKey => SavedQuizStore.custom;
+
+  @override
+  Map<String, dynamic> extraSaveData() =>
+      {'config': ref.read(customQuizConfigProvider).toJson()};
 
   @override
   List<QuizQuestion> buildQuestions() {

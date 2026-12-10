@@ -5,7 +5,6 @@ import '../models/mc_quiz_state.dart';
 import '../models/quiz_question.dart';
 import '../theme/flags_theme.dart';
 import 'answer_card.dart';
-import 'celebration.dart';
 import 'quiz_progress_header.dart';
 import 'ui.dart';
 
@@ -100,6 +99,8 @@ class MCQuizBody extends StatelessWidget {
                     total: state.total,
                     answered: state.isAnswered,
                     streak: state.streak,
+                    right: state.rightCount,
+                    wrong: state.wrongCount,
                     score: state.score,
                     combo: state.combo,
                     onQuit: onQuit,
@@ -148,8 +149,6 @@ class MCQuizBody extends StatelessWidget {
                 ),
               ],
             ),
-            if (state.answeredRight)
-              Positioned.fill(child: Celebration(key: ValueKey(state.currentIndex))),
           ],
         ),
       ),

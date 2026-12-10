@@ -12,6 +12,10 @@ class QuizResult {
   final List<Miss> misses;
   final List<String> newStamps;
 
+  /// True when the round was played to the end, false when it was quit
+  /// part way (its place is then saved for resuming).
+  final bool finished;
+
   /// Where "Play again" goes, or null to offer only "Home".
   final String? againRoute;
 
@@ -26,6 +30,7 @@ class QuizResult {
     this.score = 0,
     this.misses = const [],
     this.newStamps = const [],
+    this.finished = true,
     this.againRoute,
     this.restart,
   });
@@ -42,6 +47,7 @@ class QuizResult {
         score: s.score,
         misses: s.misses,
         newStamps: s.newStamps,
+        finished: s.isComplete,
         againRoute: againRoute,
         restart: restart,
       );

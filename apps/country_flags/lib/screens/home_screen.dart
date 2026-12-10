@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/countries.dart';
+import '../models/custom_quiz_config.dart';
+import '../models/mc_quiz_state.dart';
 import '../providers/flashcard_provider.dart';
 import '../providers/mistakes_provider.dart';
 import '../providers/multiple_choice_quiz_provider.dart';
 import '../providers/progress_provider.dart';
+import '../providers/saved_quiz.dart';
 import '../providers/typing_quiz_provider.dart';
 import '../theme/flags_theme.dart';
 import '../widgets/passport_map.dart';
@@ -346,30 +349,56 @@ class _ModeTiles extends ConsumerWidget {
       label: 'Flashcards',
       subtitle: 'Flip through all 197 and learn the story of each flag',
       big: true,
-      onTap: () {
-        ref.invalidate(flashcardProvider);
-        context.push('/flashcards');
-      },
+      onTap: () => _startOrResume(
+        context,
+        saveKey: SavedQuizStore.flashcards,
+        describe: (j) {
+          final s = FlashcardState.fromJson(j);
+          return 'You know ${s.knew} of ${s.total} flags so far.';
+        },
+        fresh: () {
+          ref.invalidate(flashcardProvider);
+          context.push('/flashcards');
+        },
+        resume: (j) {
+          ref.invalidate(flashcardProvider);
+          ref.read(flashcardProvider.notifier).restore(FlashcardState.fromJson(j));
+          context.push('/flashcards');
+        },
+      ),
     );
     final mc = _Tile(
       icon: Icons.grid_view_rounded,
       label: 'Multiple choice',
       subtitle: 'Pick from four',
       accent: p.regions['Europe'],
-      onTap: () {
-        ref.invalidate(multipleChoiceQuizProvider);
-        context.push('/multiple-choice');
-      },
+      onTap: () => _startOrResumeMC(context, ref,
+          provider: multipleChoiceQuizProvider,
+          saveKey: SavedQuizStore.multipleChoice,
+          route: '/multiple-choice'),
     );
     final typing = _Tile(
       icon: Icons.keyboard_outlined,
       label: 'Typing',
       subtitle: 'Name it from memory',
       accent: p.regions['Africa'],
-      onTap: () {
-        ref.invalidate(typingQuizProvider);
-        context.push('/typing');
-      },
+      onTap: () => _startOrResume(
+        context,
+        saveKey: SavedQuizStore.typing,
+        describe: (j) {
+          final s = TypingQuizState.fromJson(j);
+          return _describeRound(s.answeredCount, s.total, s.rightCount, s.wrongCount);
+        },
+        fresh: () {
+          ref.invalidate(typingQuizProvider);
+          context.push('/typing');
+        },
+        resume: (j) {
+          ref.invalidate(typingQuizProvider);
+          ref.read(typingQuizProvider.notifier).restore(TypingQuizState.fromJson(j));
+          context.push('/typing');
+        },
+      ),
     );
     final others = <Widget>[
       _Tile(
@@ -377,10 +406,10 @@ class _ModeTiles extends ConsumerWidget {
         label: 'Tricky flags',
         subtitle: 'Look-alike pairs',
         accent: p.regions['Asia'],
-        onTap: () {
-          ref.invalidate(trickyFlagsQuizProvider);
-          context.push('/tricky-flags');
-        },
+        onTap: () => _startOrResumeMC(context, ref,
+            provider: trickyFlagsQuizProvider,
+            saveKey: SavedQuizStore.trickyFlags,
+            route: '/tricky-flags'),
       ),
       _Tile(
         icon: Icons.replay_rounded,
@@ -391,17 +420,34 @@ class _ModeTiles extends ConsumerWidget {
         accent: p.regions['Americas'],
         onTap: mistakes == 0
             ? null
-            : () {
-                ref.invalidate(mistakesQuizProvider);
-                context.push('/mistakes');
-              },
+            : () => _startOrResumeMC(context, ref,
+                provider: mistakesQuizProvider,
+                saveKey: SavedQuizStore.mistakes,
+                route: '/mistakes'),
       ),
       _Tile(
         icon: Icons.tune_rounded,
         label: 'Custom',
-        subtitle: 'Your region, your rules',
+        subtitle: 'Make your own rules',
         accent: p.regions['Oceania'],
-        onTap: () => context.push('/custom-config'),
+        onTap: () => _startOrResume(
+          context,
+          saveKey: SavedQuizStore.custom,
+          describe: (j) {
+            final s = MCQuizState.fromJson(j);
+            return _describeRound(s.answeredCount, s.total, s.rightCount, s.wrongCount);
+          },
+          fresh: () => context.push('/custom-config'),
+          resume: (j) {
+            final config = CustomQuizConfig.fromJson(
+                (j['config'] as Map?)?.cast<String, dynamic>() ?? const {});
+            final saved = MCQuizState.fromJson(j);
+            ref.read(customQuizConfigProvider.notifier).update(config);
+            ref.invalidate(customQuizProvider);
+            ref.read(customQuizProvider.notifier).restore(saved);
+            context.push('/custom-quiz', extra: config);
+          },
+        ),
       ),
       _Tile(
         icon: Icons.public_rounded,
@@ -442,6 +488,89 @@ class _ModeTiles extends ConsumerWidget {
         ],
       ],
     );
+  }
+}
+
+String _describeRound(int answered, int total, int right, int wrong) =>
+    'You have answered $answered of $total: $right right and $wrong wrong.';
+
+/// Starts a multiple-choice round, offering to resume a saved one first.
+void _startOrResumeMC(
+  BuildContext context,
+  WidgetRef ref, {
+  required NotifierProvider<MCQuizNotifier, MCQuizState> provider,
+  required String saveKey,
+  required String route,
+}) =>
+    _startOrResume(
+      context,
+      saveKey: saveKey,
+      describe: (j) {
+        final s = MCQuizState.fromJson(j);
+        return _describeRound(s.answeredCount, s.total, s.rightCount, s.wrongCount);
+      },
+      fresh: () {
+        ref.invalidate(provider);
+        context.push(route);
+      },
+      resume: (j) {
+        ref.invalidate(provider);
+        ref.read(provider.notifier).restore(MCQuizState.fromJson(j));
+        context.push(route);
+      },
+    );
+
+/// If a round of this mode was left unfinished, asks whether to resume it or
+/// start from the beginning; otherwise starts straight away. A save that no
+/// longer reads (for example after the country list changed) is dropped.
+Future<void> _startOrResume(
+  BuildContext context, {
+  required String saveKey,
+  required String Function(Map<String, dynamic> saved) describe,
+  required VoidCallback fresh,
+  required void Function(Map<String, dynamic> saved) resume,
+}) async {
+  final saved = await SavedQuizStore.load(saveKey);
+  if (!context.mounted) return;
+  String? summary;
+  if (saved != null) {
+    try {
+      summary = describe(saved);
+    } catch (_) {
+      await SavedQuizStore.clear(saveKey);
+      if (!context.mounted) return;
+    }
+  }
+  if (saved == null || summary == null) {
+    fresh();
+    return;
+  }
+  final choice = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final p = context.palette;
+      return AlertDialog(
+        title: Text('Pick up where you left off?', style: p.display(20)),
+        content: Text(summary!, style: p.body(15, height: 1.45)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Start from beginning'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Resume'),
+          ),
+        ],
+      );
+    },
+  );
+  if (!context.mounted || choice == null) return;
+  if (choice) {
+    resume(saved);
+  } else {
+    await SavedQuizStore.clear(saveKey);
+    if (context.mounted) fresh();
   }
 }
 

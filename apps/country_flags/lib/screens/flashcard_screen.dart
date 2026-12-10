@@ -8,6 +8,7 @@ import '../data/flag_history.dart';
 import '../models/country.dart';
 import '../providers/flashcard_provider.dart';
 import '../theme/flags_theme.dart';
+import '../widgets/celebration.dart';
 import '../widgets/flag_facts.dart';
 import '../widgets/ui.dart';
 
@@ -31,12 +32,29 @@ class FlashcardScreen extends ConsumerWidget {
             PageWidth(
               child: ScreenTopBar(
                 onClose: () => context.go('/'),
-                middle: Text(
-                  p.isArcade
-                      ? 'CARD ${state.position} / ${state.total}'
-                      : 'Card ${state.position} of ${state.total}',
-                  textAlign: TextAlign.center,
-                  style: p.isArcade ? p.eyebrow() : p.body(15, color: p.muted, weight: FontWeight.w600),
+                middle: Semantics(
+                  label: 'Still practising ${state.stillPractising}, known ${state.knew}',
+                  child: ExcludeSemantics(
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 16,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          p.isArcade
+                              ? 'PRACTISING ${state.stillPractising}'
+                              : 'Still practising: ${state.stillPractising}',
+                          style: p.isArcade ? p.eyebrow() : p.body(15, color: p.muted, weight: FontWeight.w600),
+                        ),
+                        Text(
+                          p.isArcade ? 'KNOWN ${state.knew}' : 'Known: ${state.knew}',
+                          style: p.isArcade
+                              ? p.eyebrow(color: p.right)
+                              : p.body(15, color: p.right, weight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 trailing: const [SizedBox(width: 48)],
               ),
@@ -95,11 +113,6 @@ class FlashcardScreen extends ConsumerWidget {
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Knew ${state.knew} · Practising ${state.practised.length}',
-                      style: p.body(13, color: p.muted),
                     ),
                   ],
                 ),
@@ -295,7 +308,9 @@ class _DeckDone extends StatelessWidget {
     final p = context.palette;
     return Scaffold(
       body: SafeArea(
-        child: Center(
+        child: Stack(
+          children: [
+            Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: PageWidth(
@@ -322,6 +337,10 @@ class _DeckDone extends StatelessWidget {
               ),
             ),
           ),
+            ),
+            // One celebration for getting through the whole deck.
+            const Positioned.fill(child: Celebration()),
+          ],
         ),
       ),
     );

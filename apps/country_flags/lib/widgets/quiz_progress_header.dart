@@ -3,13 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/flags_theme.dart';
 import 'ui.dart';
 
-/// Top bar used by the quiz screens: quit, where you are in the round, and
-/// the run of right answers (Atlas) or score and combo (Arcade).
+/// Top bar used by the quiz screens: quit, where you are in the round, how
+/// many are right and wrong so far, and the run of right answers (Atlas) or
+/// score and combo (Arcade).
 class QuizProgressHeader extends StatelessWidget {
   final int currentIndex;
   final int total;
   final bool answered;
   final int streak;
+  final int right;
+  final int wrong;
   final int score;
   final int combo;
   final VoidCallback onQuit;
@@ -21,6 +24,8 @@ class QuizProgressHeader extends StatelessWidget {
     required this.onQuit,
     this.answered = false,
     this.streak = 0,
+    this.right = 0,
+    this.wrong = 0,
     this.score = 0,
     this.combo = 1,
   });
@@ -62,16 +67,41 @@ class QuizProgressHeader extends StatelessWidget {
             ),
           );
 
+    final labelStyle = p.isArcade ? p.eyebrow() : p.body(13, color: p.muted, weight: FontWeight.w600);
+    Widget tally(IconData icon, Color c, String text) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: c),
+            const SizedBox(width: 2),
+            Text(text, style: p.body(13, color: c, weight: FontWeight.w700)),
+          ],
+        );
+
     final middle = Semantics(
-      label: 'Question $position',
+      label: 'Question $position. $right right, $wrong wrong',
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              p.isArcade ? 'ROUND $position'.toUpperCase() : 'Question $position',
-              style: p.isArcade ? p.eyebrow() : p.body(13, color: p.muted, weight: FontWeight.w600),
+            Wrap(
+              spacing: 12,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  p.isArcade ? 'ROUND $position'.toUpperCase() : 'Question $position',
+                  style: labelStyle,
+                ),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 2,
+                  children: [
+                    tally(Icons.check_rounded, p.right, '$right right'),
+                    tally(Icons.close_rounded, p.wrong, '$wrong wrong'),
+                  ],
+                ),
+              ],
             ),
             const SizedBox(height: 6),
             progress,

@@ -8,7 +8,6 @@ import '../models/mc_quiz_state.dart';
 import '../models/quiz_result.dart';
 import '../providers/typing_quiz_provider.dart';
 import '../theme/flags_theme.dart';
-import '../widgets/celebration.dart';
 import '../widgets/quiz_progress_header.dart';
 import '../widgets/ui.dart';
 
@@ -76,8 +75,12 @@ class _TypingQuizScreenState extends ConsumerState<TypingQuizScreen>
           wrong: s.wrongCount,
           bestStreak: s.bestStreak,
           misses: [for (final (iso, typed) in s.misses) Miss(iso, typed)],
+          finished: s.isComplete,
           againRoute: '/typing',
-          restart: (ref) => ref.invalidate(typingQuizProvider),
+          restart: (ref) {
+            ref.read(typingQuizProvider.notifier).clearSaved();
+            ref.invalidate(typingQuizProvider);
+          },
         );
 
     ref.listen<TypingQuizState>(typingQuizProvider, (prev, next) {
@@ -102,6 +105,8 @@ class _TypingQuizScreenState extends ConsumerState<TypingQuizScreen>
                     total: state.total,
                     answered: state.isAnswered,
                     streak: state.streak,
+                    right: state.rightCount,
+                    wrong: state.wrongCount,
                     onQuit: () => state.rightCount + state.wrongCount > 0
                         ? context.go('/quiz-results', extra: result(state))
                         : context.go('/'),
@@ -192,8 +197,6 @@ class _TypingQuizScreenState extends ConsumerState<TypingQuizScreen>
                 ),
               ],
             ),
-            if (state.status == TypingAnswerStatus.correct)
-              Positioned.fill(child: Celebration(key: ValueKey(state.currentIndex))),
           ],
         ),
       ),

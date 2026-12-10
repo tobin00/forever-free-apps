@@ -19,6 +19,23 @@ class CustomQuizConfig {
     this.region,
   });
 
+  Map<String, dynamic> toJson() => {
+        'loop': loopForever,
+        'direction': direction.name,
+        'count': countryCount,
+        'region': region,
+      };
+
+  factory CustomQuizConfig.fromJson(Map<String, dynamic> j) => CustomQuizConfig(
+        loopForever: j['loop'] as bool? ?? false,
+        direction: QuizDirection.values.firstWhere(
+          (d) => d.name == j['direction'],
+          orElse: () => QuizDirection.random,
+        ),
+        countryCount: j['count'] as int?,
+        region: j['region'] as String?,
+      );
+
   CustomQuizConfig copyWith({
     bool? loopForever,
     QuizDirection? direction,

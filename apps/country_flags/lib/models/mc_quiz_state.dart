@@ -1,3 +1,4 @@
+import '../providers/saved_quiz.dart';
 import 'quiz_question.dart';
 
 /// A question answered wrongly: the right country and the one picked.
@@ -92,6 +93,64 @@ class MCQuizState {
       lastPoints: lastPoints ?? this.lastPoints,
       misses: misses ?? this.misses,
       newStamps: newStamps ?? this.newStamps,
+    );
+  }
+
+  /// How many questions have been answered so far.
+  int get answeredCount => rightCount + wrongCount;
+
+  Map<String, dynamic> toJson() => {
+        'questions': [
+          for (final q in questions)
+            {
+              'c': q.correct.isoCode,
+              'o': [for (final o in q.options) o.isoCode],
+              'f': q.isFlagToName,
+            }
+        ],
+        'index': currentIndex,
+        'selected': selectedIsoCode,
+        'right': rightCount,
+        'wrong': wrongCount,
+        'streak': streak,
+        'bestStreak': bestStreak,
+        'score': score,
+        'lastPoints': lastPoints,
+        'misses': [
+          for (final m in misses) [m.correctIso, m.pickedIso]
+        ],
+        'stamps': newStamps,
+      };
+
+  /// Rebuilds a saved round; throws [FormatException] if it does not fit.
+  factory MCQuizState.fromJson(Map<String, dynamic> j) {
+    final questions = [
+      for (final q in j['questions'] as List)
+        QuizQuestion(
+          correct: countryForIso(q['c'] as String),
+          options: [for (final o in q['o'] as List) countryForIso(o as String)],
+          isFlagToName: q['f'] as bool,
+        )
+    ];
+    final index = j['index'] as int;
+    if (questions.isEmpty || index < 0 || index >= questions.length) {
+      throw const FormatException('Saved round does not fit');
+    }
+    return MCQuizState(
+      questions: questions,
+      currentIndex: index,
+      selectedIsoCode: j['selected'] as String?,
+      rightCount: j['right'] as int,
+      wrongCount: j['wrong'] as int,
+      streak: j['streak'] as int? ?? 0,
+      bestStreak: j['bestStreak'] as int? ?? 0,
+      score: j['score'] as int? ?? 0,
+      lastPoints: j['lastPoints'] as int? ?? 0,
+      misses: [
+        for (final m in j['misses'] as List? ?? const [])
+          Miss(m[0] as String, m[1] as String)
+      ],
+      newStamps: [for (final s in j['stamps'] as List? ?? const []) s as String],
     );
   }
 }

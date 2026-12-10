@@ -35,7 +35,10 @@ class MCQuizScreen extends ConsumerWidget {
         s,
         title: title,
         againRoute: route,
-        restart: (ref) => ref.invalidate(provider),
+        restart: (ref) {
+          ref.read(provider.notifier).clearSaved();
+          ref.invalidate(provider);
+        },
       );
 
   @override

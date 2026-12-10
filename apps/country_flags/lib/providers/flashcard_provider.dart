@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/countries.dart';
 import '../models/country.dart';
+import 'saved_quiz.dart';
 
 /// A flashcard deck: cards you knew leave it, cards to practise come back a
 /// few cards later.
@@ -31,6 +32,28 @@ class FlashcardState {
   /// Which card this is, counting each card you knew once.
   int get position => min(knew + 1, total);
 
+  /// Cards not yet marked as known.
+  int get stillPractising => queue.length;
+
+  Map<String, dynamic> toJson() => {
+        'queue': [for (final c in queue) c.isoCode],
+        'total': total,
+        'knew': knew,
+        'practised': practised.toList(),
+      };
+
+  /// Rebuilds a saved deck; throws [FormatException] if it does not fit.
+  factory FlashcardState.fromJson(Map<String, dynamic> j) {
+    final queue = [for (final iso in j['queue'] as List) countryForIso(iso as String)];
+    if (queue.isEmpty) throw const FormatException('Saved deck is empty');
+    return FlashcardState(
+      queue: queue,
+      total: j['total'] as int,
+      knew: j['knew'] as int,
+      practised: {for (final iso in j['practised'] as List? ?? const []) iso as String},
+    );
+  }
+
   FlashcardState copyWith({
     List<Country>? queue,
     int? knew,
@@ -56,6 +79,20 @@ class FlashcardNotifier extends Notifier<FlashcardState> {
     return FlashcardState(queue: shuffled, total: shuffled.length);
   }
 
+  /// Picks up a saved deck where it was left.
+  void restore(FlashcardState saved) => state = saved;
+
+  /// Forgets the saved deck, for a fresh start.
+  Future<void> clearSaved() => SavedQuizStore.clear(SavedQuizStore.flashcards);
+
+  void _persist() {
+    if (state.isComplete) {
+      SavedQuizStore.clear(SavedQuizStore.flashcards);
+    } else {
+      SavedQuizStore.save(SavedQuizStore.flashcards, state.toJson());
+    }
+  }
+
   void flip() => state = state.copyWith(isRevealed: !state.isRevealed);
 
   void reveal() => state = state.copyWith(isRevealed: true);
@@ -68,6 +105,7 @@ class FlashcardNotifier extends Notifier<FlashcardState> {
       knew: state.knew + 1,
       isRevealed: false,
     );
+    _persist();
   }
 
   /// The card comes back a few cards later.
@@ -81,6 +119,7 @@ class FlashcardNotifier extends Notifier<FlashcardState> {
       practised: {...state.practised, card.isoCode},
       isRevealed: false,
     );
+    _persist();
   }
 
   /// Kept for older callers: the same as [knewIt].
