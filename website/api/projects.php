@@ -15,15 +15,22 @@ function ff_read_projects(): array {
     if (!is_file($file)) return ff_seed_projects();
     $projects = json_decode((string) file_get_contents($file), true);
     if (!is_array($projects)) return ff_seed_projects();
-    if (isset($projects['projects'])) return $projects['projects'];
+    if (($projects['version'] ?? 0) >= 2) return $projects['projects'];
+    $legacy = !isset($projects['projects']);
+    $projects = $projects['projects'] ?? $projects;
     $defaults = array_column(ff_seed_projects(), null, 'id');
     // Upgrade the legacy array once. Subsequent editor saves preserve removals and ordering.
     $ids = array_column($projects, 'id');
-    if (!in_array('say-the-alphabet', $ids, true)) {
+    if ($legacy && !in_array('say-the-alphabet', $ids, true)) {
         $torch = array_search('tiki-torch', $ids, true);
         $timer = array_search('interval-timer', $ids, true);
         $position = $torch !== false ? $torch + 1 : ($timer !== false ? $timer : count($projects));
         array_splice($projects, $position, 0, [$defaults['say-the-alphabet']]);
+    }
+    if (!in_array('flags-of-the-world', $ids, true)) {
+        $torch = array_search('tiki-torch', $ids, true);
+        $position = $torch !== false ? $torch + 1 : count($projects);
+        array_splice($projects, $position, 0, [$defaults['flags-of-the-world']]);
     }
     foreach ($projects as &$project) {
         $project['iosUrl'] ??= $defaults[$project['id']]['iosUrl'] ?? '';
@@ -87,7 +94,7 @@ if ($method === 'PUT') {
     $dir = ff_data_dir();
     if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) ff_fail('cannot create data directory', 500);
     $tmp = $dir . '/projects.' . bin2hex(random_bytes(6)) . '.tmp';
-    $json = json_encode(['projects' => $projects], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+    $json = json_encode(['version' => 2, 'projects' => $projects], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
     if (file_put_contents($tmp, $json, LOCK_EX) === false || !rename($tmp, ff_projects_file())) { @unlink($tmp); ff_fail('could not save projects', 500); }
     ff_json(['projects' => $projects, 'saved' => true]);
 }

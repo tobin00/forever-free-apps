@@ -35,6 +35,24 @@
     "published": true
   },
   {
+    "id": "flags-of-the-world",
+    "name": "Flags of the World",
+    "type": "iOS app",
+    "description": "Can you tell Chad’s flag from Romania’s? Learn the flags of 197 countries, flip a flashcard to read the story behind its colors, or try the daily quiz of ten flags.",
+    "url": "https://apps.apple.com/us/app/flags-of-the-world-free/id6842828317",
+    "iosUrl": "https://apps.apple.com/us/app/flags-of-the-world-free/id6842828317",
+    "mediaStyle": "phones",
+    "image": "projects/flags-of-the-world/home.webp",
+    "imageAlt": "Flags of the World home screen",
+    "image2": "projects/flags-of-the-world/flag-story.webp",
+    "image2Alt": "A revealed flashcard telling the story behind a flag",
+    "image3": "projects/flags-of-the-world/daily-quiz.webp",
+    "image3Alt": "A daily quiz question asking which country a flag belongs to",
+    "accent": "gold",
+    "published": true,
+    "featured": false
+  },
+  {
     "id": "say-the-alphabet",
     "name": "Say the Alphabet",
     "type": "iOS app",
